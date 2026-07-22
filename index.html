@@ -1,647 +1,671 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Job Tracker</title>
-  <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#161310">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Job Tracker">
-  <link rel="apple-touch-icon" href="icon-192.png">
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body, #root { height: 100%; width: 100%; overflow: hidden; }
-    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', sans-serif; background: #f8f5f0; }
-    ::-webkit-scrollbar { width: 5px; } ::-webkit-scrollbar-thumb { background: #d0c8be; border-radius: 3px; }
-    input, select, textarea, button { font-family: inherit; }
-    input:focus, select:focus, textarea:focus { border-color: #c47248 !important; box-shadow: 0 0 0 3px rgba(196,114,72,0.12); }
-    .card-row { transition: border-color 0.15s; cursor: pointer; }
-    .card-row:hover { border-color: #c47248 !important; }
-    @media (max-width: 768px) {
-      .sidebar { display: none !important; }
-      .main { padding: 20px 16px 90px !important; }
-      .bot-nav, .fab { display: flex !important; }
-    }
-    @media (min-width: 769px) {
-      .bot-nav, .fab { display: none !important; }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Job Tracker">
+<meta name="theme-color" content="#6C47FF">
+<title>Job Tracker</title>
+<link rel="manifest" href="manifest-job.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --p:#6C47FF;--p2:#C147FF;--pa:rgba(108,71,255,.25);
+  --bg:#F5F3FF;--card:#fff;--border:rgba(108,71,255,.12);
+  --text:#1A1535;--muted:#6B66A3;--faint:#B0A8CC;
+  --hero:linear-gradient(135deg,#6C47FF,#C147FF);
+  --green:#10B981;--greenL:#D1FAE5;
+  --red:#EF4444;--redL:#FEE2E2;
+  --gold:#F59E0B;--goldL:#FEF3C7;
+  --ST:env(safe-area-inset-top,0px);
+  --SB:env(safe-area-inset-bottom,0px);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body,#root{height:100%;overflow:hidden}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-thumb{background:rgba(108,71,255,.2);border-radius:2px}
+input,select,textarea,button{font-family:inherit}
+@keyframes FU{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes FI{from{opacity:0}to{opacity:1}}
+@keyframes SU{from{transform:translateY(100%)}to{transform:none}}
+@keyframes SK{to{transform:rotate(360deg)}}
+@keyframes GS{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.fu{animation:FU .38s cubic-bezier(.23,1,.32,1) both}
+.fi{animation:FI .25s ease both}
+#root{display:flex;flex-direction:column;position:relative}
+.screen{flex:1;overflow-y:auto;overflow-x:hidden;padding-bottom:calc(72px + var(--SB))}
+.card{background:var(--card);border-radius:20px;box-shadow:0 3px 16px rgba(108,71,255,.08);border:1.5px solid var(--border)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:none;cursor:pointer;font-family:inherit;font-weight:700;border-radius:14px;transition:transform .13s;-webkit-tap-highlight-color:transparent}
+.btn:active{transform:scale(.93)}
+.btn-p{background:var(--hero);background-size:200%;animation:GS 5s ease infinite;color:#fff;padding:13px 22px;font-size:14px;box-shadow:0 6px 20px var(--pa)}
+.btn-g{background:rgba(108,71,255,.07);color:var(--muted);border:1.5px solid var(--border);padding:11px 18px;font-size:13px}
+.btn-r{background:var(--redL);color:var(--red);border:1.5px solid #FECDD3;padding:11px 18px;font-size:13px}
+.btn-sm{padding:8px 14px!important;font-size:12px!important;border-radius:11px!important}
+.inp{width:100%;padding:12px 14px;font-size:14px;font-weight:600;color:var(--text);background:#F5F3FF;border:2px solid var(--border);border-radius:13px;outline:none;transition:border-color .2s,box-shadow .2s;-webkit-appearance:none}
+.inp:focus{border-color:var(--p);box-shadow:0 0 0 3px rgba(108,71,255,.12);background:#fff}
+.lbl{display:block;font-size:10.5px;font-weight:800;color:var(--faint);text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px}
+.iw{margin-bottom:13px}
+.ov{position:fixed;inset:0;background:rgba(26,21,53,.65);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);z-index:200;animation:FI .2s ease;display:flex;align-items:flex-end}
+.sh{background:var(--card);border-radius:26px 26px 0 0;width:100%;max-height:93vh;overflow-y:auto;animation:SU .33s cubic-bezier(.23,1,.32,1);padding-bottom:calc(18px + var(--SB))}
+.sh-bar{width:40px;height:4px;background:var(--border);border-radius:2px;margin:12px auto 15px}
+.bnav{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.94);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border-top:1px solid rgba(108,71,255,.09);display:flex;padding-bottom:var(--SB);z-index:90}
+.nb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:9px 4px 7px;background:none;border:none;cursor:pointer;-webkit-tap-highlight-color:transparent;position:relative}
+.nb .ni{font-size:19px;line-height:1;transition:transform .2s}
+.nb .nl{font-size:9px;font-weight:800;color:var(--faint);letter-spacing:.04em;text-transform:uppercase;transition:color .2s}
+.nb.on .nl{color:var(--p)}
+.nb.on .ni{transform:scale(1.18)}
+.nb::after{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);height:2.5px;border-radius:0 0 3px 3px;background:var(--hero);background-size:200%;animation:GS 5s ease infinite;transition:width .25s;width:0}
+.nb.on::after{width:30px}
+.fab{position:fixed;bottom:calc(var(--SB) + 62px);right:16px;width:54px;height:54px;border-radius:50%;background:var(--hero);background-size:200%;animation:GS 5s ease infinite;color:#fff;border:none;font-size:24px;cursor:pointer;z-index:91;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 22px var(--pa);-webkit-tap-highlight-color:transparent;transition:transform .13s}
+.fab:active{transform:scale(.88)}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:50px;font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.seg{display:flex;background:#EDE8FF;border-radius:12px;padding:3px;gap:3px}
+.sb{flex:1;padding:8px 3px;border:none;border-radius:9px;font-family:inherit;font-size:11.5px;font-weight:800;cursor:pointer;transition:all .2s;color:var(--muted);background:transparent}
+.sb.on{background:#fff;color:var(--text);box-shadow:0 2px 8px rgba(108,71,255,.12)}
+.chip{padding:6px 12px;border-radius:50px;font-size:11px;font-weight:800;cursor:pointer;border:2px solid var(--border);background:transparent;color:var(--muted);-webkit-tap-highlight-color:transparent;white-space:nowrap;font-family:inherit;transition:all .18s}
+.chip.on{border-color:var(--p);background:rgba(108,71,255,.08);color:var(--p)}
+.tx{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--border);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .15s}
+.tx:last-child{border-bottom:none}
+.tx:active{opacity:.65}
+.pg{padding:16px}
+.file-box{background:#F5F3FF;border:2px dashed var(--border);border-radius:14px;padding:14px;display:flex;align-items:center;gap:10;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:border-color .2s}
+.file-box:hover{border-color:var(--p);background:#EDE8FF}
+.file-box.has-file{background:rgba(108,71,255,.06);border-color:var(--p);border-style:solid}
+.pw-box{position:relative}
+.pw-eye{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:17px;lineHeight:1;WebkitTapHighlightColor:transparent}
+</style>
 </head>
-<body>
-<div id="root"></div>
+<body><div id="root"></div>
 <script type="module">
-import { h, render, Fragment } from 'https://esm.sh/preact@10.19.3';
-import { useState, useEffect, useCallback } from 'https://esm.sh/preact@10.19.3/hooks';
-import htm from 'https://esm.sh/htm@3.1.1';
-import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
-import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
-import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+import{h,render}from'https://esm.sh/preact@10.19.3';
+import{useState,useEffect,useRef,useCallback}from'https://esm.sh/preact@10.19.3/hooks';
+import htm from'https://esm.sh/htm@3.1.1';
+import{initializeApp}from'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+import{getAuth,signInWithPopup,GoogleAuthProvider,onAuthStateChanged,signOut}from'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
+import{getFirestore,collection,doc,setDoc,deleteDoc,onSnapshot}from'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+const H=htm.bind(h);
 
-const html = htm.bind(h);
-
-// ══════════════════════════════════════════════════════
-// 🔥 FIREBASE CONFIG — REMPLACE PAR TES VALEURS
-// Récupère ces infos sur https://console.firebase.google.com
-// ══════════════════════════════════════════════════════
-const FB = {
-  apiKey: "AIzaSyDATA8SmfJ8tDSi2taoCY5IrrClwA_awig",
-  authDomain: "job-tracker-sahadath.firebaseapp.com",
-  projectId: "job-tracker-sahadath",
-  storageBucket: "job-tracker-sahadath.firebasestorage.app",
-  messagingSenderId: "23139472698",
-  appId: "1:23139472698:web:f11178510794272a052c03",
-  measurementId: "G-CR00XTJ8G4"
+// ── FIREBASE CONFIG ─────────────────────────────
+const FB={
+  apiKey:"AIzaSyDATA8SmfJ8tDSi2taoCY5IrrClwA_awig",
+  authDomain:"job-tracker-sahadath.firebaseapp.com",
+  projectId:"job-tracker-sahadath",
+  storageBucket:"job-tracker-sahadath.firebasestorage.app",
+  messagingSenderId:"23139472698",
+  appId:"1:23139472698:web:f11178510794272a052c03"
 };
+const app=initializeApp(FB);
+const auth=getAuth(app);
+const db=getFirestore(app);
+const gp=new GoogleAuthProvider();
 
-const fbApp = initializeApp(FB);
-const auth  = getAuth(fbApp);
-const db    = getFirestore(fbApp);
-const gProv = new GoogleAuthProvider();
-
-// ══════════════════════════════════════════════════════
-// DESIGN TOKENS
-// ══════════════════════════════════════════════════════
-const P = {
-  bg:'#f8f5f0', sidebar:'#161310', sidebarText:'#d8d0c4', sidebarMuted:'#7a6e62',
-  card:'#ffffff', border:'#ede7dd', accent:'#c47248', accentLight:'#fdf2eb', accentBorder:'#f0d5c0',
-  text:'#1a1512', muted:'#8a7c6e', light:'#b8aca0',
-  success:'#3d7a52', successBg:'#e8f5ee', danger:'#a04040', dangerBg:'#fceaea',
-  warn:'#8a6000', warnBg:'#fdf7e0',
-};
-
-const STATUTS = [
-  { key:'envoyée',    label:'Envoyée',        color:'#5c5c28', bg:'#f2f2dc', dot:'#9a9a42' },
-  { key:'vue',        label:'Vue / En cours',  color:'#7a5800', bg:'#fff8d6', dot:'#c8a200' },
-  { key:'entretien',  label:'Entretien',       color:'#9c4e20', bg:'#fef0e4', dot:'#c87040' },
-  { key:'offre',      label:'Offre reçue',     color:'#2a6840', bg:'#e2f5ea', dot:'#35885a' },
-  { key:'refusée',    label:'Refusée',         color:'#882c2c', bg:'#fde8e8', dot:'#c84040' },
-  { key:'abandonnée', label:'Abandonnée',      color:'#686868', bg:'#efefef', dot:'#a0a0a0' },
+// ── CONSTANTS ──
+const STATUTS=[
+  {k:'envoyée',l:'Envoyée',c:'#5B4FE8',bg:'#EEEFFF',dot:'#6366F1',e:'📤'},
+  {k:'vue',l:'En cours',c:'#D97706',bg:'#FFFBEB',dot:'#F59E0B',e:'👀'},
+  {k:'entretien',l:'Entretien',c:'#C2410C',bg:'#FFF7ED',dot:'#F97316',e:'🎯'},
+  {k:'offre',l:'Offre reçue',c:'#047857',bg:'#ECFDF5',dot:'#10B981',e:'🎉'},
+  {k:'refusée',l:'Refusée',c:'#DC2626',bg:'#FEF2F2',dot:'#EF4444',e:'❌'},
+  {k:'abandonnée',l:'Abandonnée',c:'#475569',bg:'#F8FAFC',dot:'#94A3B8',e:'⏸'},
 ];
-const CONTRATS      = ['CDI','CDD','Stage','Alternance','Freelance','Autre'];
-const RELANCE_TYPES = ['Email','LinkedIn','Téléphone','Autre'];
-const RELANCE_STTS  = ['Envoyée','Répondue','Ignorée'];
-const RELANCE_COLORS = {
-  'Envoyée':  { bg: P.warnBg,    c: P.warn },
-  'Répondue': { bg: P.successBg, c: P.success },
-  'Ignorée':  { bg: P.dangerBg,  c: P.danger },
-};
+const CONTRATS=['CDI','CDD','Stage','Alternance','Freelance','Autre'];
+const RT=['Email','LinkedIn','Téléphone','Autre'];
+const RS=['Envoyée','Répondue','Ignorée'];
+const MAX_FILE_SIZE=800*1024; // 800KB limit for Firestore storage
 
-// ══════════════════════════════════════════════════════
-// HELPERS
-// ══════════════════════════════════════════════════════
-const getS      = k => STATUTS.find(s => s.key === k) || STATUTS[0];
-const fmtDate   = d => d ? new Date(d).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'}) : '—';
-const daysSince = d => d ? Math.floor((Date.now() - new Date(d)) / 86400000) : 0;
-const mkId      = () => Date.now().toString(36) + Math.random().toString(36).slice(2,5);
-const ini       = s => s ? s.trim().charAt(0).toUpperCase() : '?';
-const newCand   = () => ({
-  id: mkId(), entreprise:'', poste:'', lieu:'', contrat:'CDI',
-  datePostulation: new Date().toISOString().split('T')[0],
-  statut:'envoyée', lienOffre:'', salaire:'',
-  contact:{ nom:'', email:'', linkedin:'' },
-  notes:'', relances:[], createdAt:Date.now(), updatedAt:Date.now(),
-});
+const gS=k=>STATUTS.find(s=>s.k===k)||STATUTS[0];
+const mkId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const fd=d=>{try{return new Date(d).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'})}catch{return d||'—'}};
+const daysAgo=d=>{if(!d)return 0;return Math.floor((Date.now()-new Date(d))/86400000)};
+const ini=s=>s?s.trim().slice(0,2).toUpperCase():'??';
 
-// ══════════════════════════════════════════════════════
-// SMALL COMPONENTS
-// ══════════════════════════════════════════════════════
-const Badge = ({ statut, sm }) => {
-  const s = getS(statut);
-  return html`<span style=${{ display:'inline-flex',alignItems:'center',gap:5,fontSize:sm?10:11,fontWeight:700,letterSpacing:'0.05em',textTransform:'uppercase',padding:sm?'2px 8px':'4px 11px',borderRadius:20,background:s.bg,color:s.color,flexShrink:0 }}>
-    <span style=${{ width:5,height:5,borderRadius:'50%',background:s.dot }} />${s.label}</span>`;
-};
-
-const LS = { display:'block',fontSize:11,fontWeight:700,color:P.muted,textTransform:'uppercase',letterSpacing:'0.07em',marginBottom:6 };
-const IS = { width:'100%',padding:'10px 13px',fontSize:14,border:`1.5px solid ${P.border}`,borderRadius:8,background:P.bg,color:P.text,outline:'none',boxSizing:'border-box',fontFamily:'inherit' };
-const selectArrow = `url("data:image/svg+xml,%3Csvg width='12' height='7' viewBox='0 0 12 7' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L6 6L11 1' stroke='%238a7c6e' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E")`;
-
-const FInput    = ({label,value,onChange,type='text',placeholder=''}) => html`
-  <div style=${{marginBottom:14}}>
-    ${label && html`<label style=${LS}>${label}</label>`}
-    <input type=${type} value=${value} onInput=${e=>onChange(e.target.value)} placeholder=${placeholder} style=${IS} />
-  </div>`;
-
-const FSelect   = ({label,value,onChange,options}) => html`
-  <div style=${{marginBottom:14}}>
-    ${label && html`<label style=${LS}>${label}</label>`}
-    <select value=${value} onChange=${e=>onChange(e.target.value)} style=${{...IS,cursor:'pointer',appearance:'none',backgroundImage:selectArrow,backgroundRepeat:'no-repeat',backgroundPosition:'right 12px center',paddingRight:36}}>
-      ${options.map(o => html`<option value=${typeof o==='string'?o:o.value}>${typeof o==='string'?o:o.label}</option>`)}
-    </select>
-  </div>`;
-
-const FTextarea = ({label,value,onChange,placeholder='',rows=3}) => html`
-  <div style=${{marginBottom:14}}>
-    ${label && html`<label style=${LS}>${label}</label>`}
-    <textarea value=${value} onInput=${e=>onChange(e.target.value)} placeholder=${placeholder} rows=${rows} style=${{...IS,resize:'vertical',lineHeight:1.6}} />
-  </div>`;
-
-const Modal = ({title,onClose,onSave,children}) => html`
-  <div style=${{position:'fixed',inset:0,background:'rgba(22,19,16,0.7)',display:'flex',alignItems:'center',justifyContent:'center',zIndex:300,padding:16,overflowY:'auto'}}>
-    <div style=${{background:P.card,borderRadius:16,width:'100%',maxWidth:540,maxHeight:'90vh',overflow:'auto',display:'flex',flexDirection:'column'}}>
-      <div style=${{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'18px 22px 16px',borderBottom:`1px solid ${P.border}`}}>
-        <h2 style=${{margin:0,fontSize:18,fontFamily:"Georgia,serif",color:P.text,fontWeight:400}}>${title}</h2>
-        <button onClick=${onClose} style=${{background:'none',border:'none',cursor:'pointer',fontSize:22,color:P.light,lineHeight:1,padding:'2px 8px'}}>×</button>
-      </div>
-      <div style=${{padding:'20px 22px',flex:1,overflow:'auto'}}>${children}</div>
-      <div style=${{display:'flex',justifyContent:'flex-end',gap:8,padding:'14px 22px',borderTop:`1px solid ${P.border}`}}>
-        <button onClick=${onClose} style=${{padding:'10px 20px',fontSize:13,borderRadius:8,cursor:'pointer',background:'transparent',border:`1.5px solid ${P.border}`,color:P.muted,fontFamily:'inherit'}}>Annuler</button>
-        <button onClick=${onSave} style=${{padding:'10px 20px',fontSize:13,borderRadius:8,cursor:'pointer',background:P.accent,border:'none',color:'#fff',fontWeight:700,fontFamily:'inherit'}}>Enregistrer</button>
-      </div>
+// ── ATOMS ──
+const Inp=({label,value,onChange,type='text',placeholder='',pre,rows,min,step})=>{
+  const p={className:'inp',value:value||'',onInput:e=>onChange(e.target.value),placeholder,style:pre?{paddingLeft:34}:{}};
+  return H`<div class="iw">
+    ${label&&H`<label class="lbl">${label}</label>`}
+    <div style=${{position:'relative'}}>
+      ${pre&&H`<span style=${{position:'absolute',left:11,top:'50%',transform:'translateY(-50%)',fontWeight:800,color:'var(--muted)',fontSize:13,pointerEvents:'none'}}>${pre}</span>`}
+      ${rows?H`<textarea ...${p} rows=${rows} style=${{resize:'vertical',lineHeight:1.6,...(pre?{paddingLeft:34}:{})}}/>`:H`<input ...${p} type=${type} min=${min} step=${step}/>`}
     </div>
   </div>`;
-
-const CandRow = ({c, onClick}) => {
-  const days = daysSince(c.datePostulation);
-  return html`
-    <div class="card-row" onClick=${onClick} style=${{display:'flex',alignItems:'center',gap:14,background:P.card,border:`1.5px solid ${P.border}`,borderRadius:12,padding:'14px 18px'}}>
-      <div style=${{width:42,height:42,borderRadius:10,background:P.accentLight,display:'flex',alignItems:'center',justifyContent:'center',fontSize:16,fontWeight:700,color:P.accent,flexShrink:0,fontFamily:'Georgia,serif'}}>${ini(c.entreprise)}</div>
-      <div style=${{flex:1,minWidth:0}}>
-        <div style=${{fontSize:14,fontWeight:700,color:P.text,marginBottom:2}}>${c.entreprise||'Entreprise'}</div>
-        <div style=${{fontSize:12,color:P.muted,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>${c.poste||'—'}${c.lieu?` · ${c.lieu}`:''}${c.contrat?` · ${c.contrat}`:''}</div>
-      </div>
-      <div style=${{display:'flex',flexDirection:'column',alignItems:'flex-end',gap:4,flexShrink:0}}>
-        <${Badge} statut=${c.statut} sm=${true} />
-        <span style=${{fontSize:11,color:P.light}}>
-          ${days===0?"Aujourd'hui":`Il y a ${days}j`}
-          ${(c.relances||[]).length>0 ? html`<span style=${{color:P.accent,fontWeight:700,marginLeft:5}}>${c.relances.length}R</span>` : ''}
-        </span>
-      </div>
-    </div>`;
 };
+const Sel=({label,value,onChange,opts})=>H`<div class="iw">
+  ${label&&H`<label class="lbl">${label}</label>`}
+  <select class="inp" style=${{appearance:'none',cursor:'pointer',backgroundImage:`url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L6 7L11 1' stroke='%236B66A3' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E")`,backgroundRepeat:'no-repeat',backgroundPosition:'right 12px center',paddingRight:36}} value=${value} onChange=${e=>onChange(e.target.value)}>
+    ${opts.map(o=>H`<option key=${o.v||o} value=${o.v||o}>${o.l||o}</option>`)}
+  </select>
+</div>`;
 
-// ══════════════════════════════════════════════════════
-// MAIN APP
-// ══════════════════════════════════════════════════════
-function App() {
-  const [user,       setUser]       = useState(null);
-  const [cands,      setCands]      = useState([]);
-  const [loading,    setLoading]    = useState(true);
-  const [page,       setPage]       = useState('dashboard');
-  const [selectedId, setSelectedId] = useState(null);
-  const [filter,     setFilter]     = useState('all');
-  const [search,     setSearch]     = useState('');
-  const [formOpen,   setFormOpen]   = useState(false);
-  const [formData,   setFormData]   = useState(null);
-  const [relOpen,    setRelOpen]    = useState(false);
-  const [relData,    setRelData]    = useState(null);
+const Badge=({k,sm})=>{const s=gS(k);return H`<span class="badge" style=${{background:s.bg,color:s.c,fontSize:sm?9.5:11}}><span style=${{width:5,height:5,borderRadius:'50%',background:s.dot,display:'inline-block'}}/>${s.l}</span>`};
 
-  // Auth listener
-  useEffect(() => {
-    const unsub = onAuthStateChanged(auth, u => { setUser(u); setLoading(false); });
-    return unsub;
-  }, []);
-
-  // Firestore real-time listener (syncs across all devices instantly)
-  useEffect(() => {
-    if (!user) { setCands([]); return; }
-    const col = collection(db, `users/${user.uid}/candidatures`);
-    const unsub = onSnapshot(col, snap => {
-      setCands(snap.docs.map(d => ({ id: d.id, ...d.data() })));
-    }, err => console.error('Firestore:', err));
-    return unsub;
-  }, [user]);
-
-  const login  = async () => { try { await signInWithPopup(auth, gProv); } catch(e){} };
-  const logout = async () => { await signOut(auth); setPage('dashboard'); };
-
-  const persist = useCallback(async cand => {
-    if (!user) return;
-    await setDoc(doc(db, `users/${user.uid}/candidatures`, cand.id), cand);
-  }, [user]);
-
-  const remove = useCallback(async id => {
-    if (!user) return;
-    await deleteDoc(doc(db, `users/${user.uid}/candidatures`, id));
-  }, [user]);
-
-  const selected         = cands.find(c => c.id === selectedId);
-  const relancesUrgentes = cands.filter(c => ['envoyée','vue'].includes(c.statut) && daysSince(c.datePostulation) >= 7);
-  const stats = {
-    total:      cands.length,
-    actives:    cands.filter(c => !['refusée','abandonnée'].includes(c.statut)).length,
-    entretiens: cands.filter(c => c.statut==='entretien').length,
-    offres:     cands.filter(c => c.statut==='offre').length,
-    taux:       cands.length ? Math.round(cands.filter(c=>c.statut==='offre').length/cands.length*100) : 0,
-  };
-
-  const openAdd  = () => { setFormData(newCand()); setFormOpen(true); };
-  const openEdit = c  => { setFormData({...c, contact:{...(c.contact||{})}}); setFormOpen(true); };
-
-  const upd = (field, val) => {
-    if (field.startsWith('contact.')) {
-      const k = field.split('.')[1];
-      setFormData(p => ({...p, contact:{...p.contact,[k]:val}}));
-    } else setFormData(p => ({...p,[field]:val}));
-  };
-
-  const saveForm = async () => {
-    if (!formData?.entreprise.trim() && !formData?.poste.trim()) return;
-    const now = Date.now();
-    const isNew = !cands.some(c=>c.id===formData.id);
-    await persist({...formData, updatedAt:now, ...(isNew ? {createdAt:now} : {})});
-    setFormOpen(false);
-  };
-
-  const deleteCand = async id => {
-    await remove(id);
-    if (selectedId===id) { setPage('list'); setSelectedId(null); }
-  };
-
-  const setStatut = async (id, statut) => {
-    const c = cands.find(x=>x.id===id);
-    if (c) await persist({...c, statut, updatedAt:Date.now()});
-  };
-
-  const openAddRel = () => {
-    setRelData({id:mkId(), date:new Date().toISOString().split('T')[0], type:'Email', notes:'', statut:'Envoyée', isNew:true});
-    setRelOpen(true);
-  };
-
-  const saveRel = async () => {
-    if (!selected||!relData) return;
-    const {isNew,...r} = relData;
-    const relances = isNew ? [...(selected.relances||[]),r] : (selected.relances||[]).map(x=>x.id===r.id?r:x);
-    await persist({...selected, relances, updatedAt:Date.now()});
-    setRelOpen(false);
-  };
-
-  const delRel = async rid => {
-    await persist({...selected, relances:(selected.relances||[]).filter(r=>r.id!==rid), updatedAt:Date.now()});
-  };
-
-  const navTo = p => { setPage(p); if(p!=='detail') setSelectedId(null); };
-
-  const filteredCands = cands
-    .filter(c => filter==='all' || c.statut===filter)
-    .filter(c => !search || [c.entreprise,c.poste,c.lieu].join(' ').toLowerCase().includes(search.toLowerCase()))
-    .sort((a,b) => b.updatedAt - a.updatedAt);
-
-  // ── Loading ──
-  if (loading) return html`<div style=${{display:'flex',alignItems:'center',justifyContent:'center',height:'100%',color:P.muted}}>Chargement…</div>`;
-
-  // ── Login Screen ──
-  if (!user) return html`
-    <div style=${{minHeight:'100%',display:'flex',alignItems:'center',justifyContent:'center',background:P.bg}}>
-      <div style=${{textAlign:'center',padding:40}}>
-        <div style=${{fontSize:54,marginBottom:20}}>📋</div>
-        <h1 style=${{fontFamily:"Georgia,serif",fontSize:32,color:P.text,margin:'0 0 8px',fontWeight:400}}>Job Tracker</h1>
-        <p style=${{color:P.muted,fontSize:15,margin:'0 0 30px'}}>Suivi de candidatures · Synchronisé entre appareils</p>
-        <button onClick=${login} style=${{padding:'14px 28px',background:P.accent,color:'#fff',border:'none',borderRadius:10,fontSize:15,fontWeight:700,cursor:'pointer',display:'inline-flex',alignItems:'center',gap:10,fontFamily:'inherit'}}>
-          <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
-            <path d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.615z" fill="#4285F4"/>
-            <path d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z" fill="#34A853"/>
-            <path d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332z" fill="#FBBC05"/>
-            <path d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 6.29C4.672 4.163 6.656 3.58 9 3.58z" fill="#EA4335"/>
-          </svg>
-          Se connecter avec Google
-        </button>
-        <p style=${{marginTop:18,fontSize:12,color:P.light,lineHeight:1.7}}>
-          Tes données se synchronisent automatiquement<br/>entre ton téléphone et ton ordinateur.
-        </p>
+const Modal=({title,onClose,onSave,saveLabel='Enregistrer ✓',children})=>H`
+  <div class="ov" onClick=${e=>{if(e.target===e.currentTarget)onClose()}}>
+    <div class="sh">
+      <div class="sh-bar"/>
+      <div style=${{padding:'0 18px 12px',display:'flex',alignItems:'center',justifyContent:'space-between',borderBottom:'1px solid var(--border)',marginBottom:2}}>
+        <h2 style=${{fontSize:18,fontWeight:800,color:'var(--text)'}}>${title}</h2>
+        <button onClick=${onClose} style=${{background:'rgba(108,71,255,.1)',border:'none',borderRadius:'50%',width:33,height:33,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',fontSize:18,color:'var(--muted)',lineHeight:1}}>×</button>
       </div>
-    </div>`;
-
-  // ── Reusable sub-components ──
-  const NavBtn = ({icon,label,id,badge}) => {
-    const active = page===id;
-    return html`<button onClick=${()=>navTo(id)} style=${{display:'flex',alignItems:'center',gap:10,width:'100%',padding:'9px 14px',borderRadius:8,border:'none',background:active?'rgba(196,114,72,0.18)':'transparent',color:active?'#f0c8a8':P.sidebarText,cursor:'pointer',fontSize:13.5,textAlign:'left',fontFamily:'inherit'}}>
-      <span style=${{fontSize:16,opacity:active?1:0.7}}>${icon}</span>
-      <span style=${{flex:1}}>${label}</span>
-      ${badge>0 && html`<span style=${{background:P.accent,color:'#fff',fontSize:10,fontWeight:700,padding:'1px 7px',borderRadius:10}}>${badge}</span>`}
-    </button>`;
-  };
-
-  const StatCard = ({label,value,sub,color}) => html`
-    <div style=${{background:P.card,border:`1.5px solid ${P.border}`,borderRadius:12,padding:'15px 16px'}}>
-      <div style=${{fontSize:10,fontWeight:700,color:P.light,textTransform:'uppercase',letterSpacing:'0.07em',marginBottom:8}}>${label}</div>
-      <div style=${{fontSize:28,fontWeight:700,color:color||P.text,fontFamily:'Georgia,serif',lineHeight:1,marginBottom:3}}>${value}</div>
-      ${sub && html`<div style=${{fontSize:11,color:P.light}}>${sub}</div>`}
-    </div>`;
-
-  const STitle = ({children}) => html`<h2 style=${{fontSize:11,fontWeight:700,color:P.light,textTransform:'uppercase',letterSpacing:'0.1em',margin:'0 0 12px'}}>${children}</h2>`;
-
-  // ── Dashboard ──
-  const Dashboard = () => html`<div>
-    <div style=${{marginBottom:24}}>
-      <h1 style=${{fontSize:26,fontFamily:"Georgia,serif",color:P.text,margin:'0 0 4px',fontWeight:400}}>Tableau de bord</h1>
-      <p style=${{fontSize:13,color:P.muted,margin:0}}>Bonjour ${user.displayName?.split(' ')[0]} 👋</p>
-    </div>
-    <div style=${{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(110px,1fr))',gap:8,marginBottom:22}}>
-      <${StatCard} label="Total"      value=${stats.total}      sub="candidatures" />
-      <${StatCard} label="Actives"    value=${stats.actives}    sub="en cours"     color=${P.accent} />
-      <${StatCard} label="Entretiens" value=${stats.entretiens} sub="planifiés"    color="#2d7048" />
-      <${StatCard} label="Offres"     value=${stats.offres}     sub="reçues"       color="#1a5a8a" />
-      <${StatCard} label="Taux"       value=${stats.taux+'%'}   sub="conversion" />
-    </div>
-    ${relancesUrgentes.length>0 && html`
-      <div style=${{background:P.accentLight,border:`1.5px solid ${P.accentBorder}`,borderRadius:14,padding:'15px 18px',marginBottom:20}}>
-        <div style=${{display:'flex',alignItems:'center',gap:8,marginBottom:10}}>
-          <span>⏰</span>
-          <span style=${{fontSize:13,fontWeight:700,color:'#8b4a1a'}}>À relancer — ${relancesUrgentes.length} candidature${relancesUrgentes.length>1?'s':''}</span>
-        </div>
-        ${relancesUrgentes.slice(0,3).map((c,i)=>html`
-          <div key=${c.id} onClick=${()=>{setSelectedId(c.id);navTo('detail');}} style=${{display:'flex',alignItems:'center',gap:10,padding:'9px 0',cursor:'pointer',borderBottom:i<Math.min(relancesUrgentes.length,3)-1?`1px solid ${P.accentBorder}`:'none'}}>
-            <div style=${{width:32,height:32,borderRadius:7,background:'#fff',display:'flex',alignItems:'center',justifyContent:'center',fontSize:13,fontWeight:700,color:P.accent,fontFamily:'Georgia,serif',flexShrink:0}}>${ini(c.entreprise)}</div>
-            <div style=${{flex:1,minWidth:0}}>
-              <div style=${{fontSize:13,fontWeight:600,color:P.text}}>${c.entreprise}</div>
-              <div style=${{fontSize:11,color:P.muted}}>${c.poste}</div>
-            </div>
-            <span style=${{fontSize:12,color:'#9b5020',fontWeight:700}}>+${daysSince(c.datePostulation)}j →</span>
-          </div>`)}
-      </div>`}
-    <div>
-      <div style=${{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:12}}>
-        <${STitle}>Récentes</${STitle}>
-        ${cands.length>5 && html`<button onClick=${()=>navTo('list')} style=${{fontSize:12,color:P.accent,background:'none',border:'none',cursor:'pointer',fontFamily:'inherit',fontWeight:600}}>Voir tout →</button>`}
-      </div>
-      ${cands.length===0 ? html`
-        <div style=${{textAlign:'center',padding:'50px 20px',color:P.light}}>
-          <div style=${{fontSize:44,marginBottom:12}}>📋</div>
-          <div style=${{fontSize:14,color:P.muted,marginBottom:16}}>Aucune candidature pour l'instant</div>
-          <button onClick=${openAdd} style=${{padding:'11px 24px',background:P.accent,color:'#fff',border:'none',borderRadius:8,cursor:'pointer',fontSize:14,fontWeight:700,fontFamily:'inherit'}}>+ Ajouter ma première candidature</button>
-        </div>
-      ` : html`<div style=${{display:'flex',flexDirection:'column',gap:8}}>
-        ${[...cands].sort((a,b)=>b.updatedAt-a.updatedAt).slice(0,5).map(c=>html`
-          <${CandRow} key=${c.id} c=${c} onClick=${()=>{setSelectedId(c.id);navTo('detail');}} />`)}
+      <div style=${{padding:'12px 18px 0'}}>${children}</div>
+      ${onSave&&H`<div style=${{padding:'10px 18px 0',display:'flex',gap:8}}>
+        <button onClick=${onClose} class="btn btn-g" style=${{flex:1}}>Annuler</button>
+        <button onClick=${onSave} class="btn btn-p" style=${{flex:2,padding:'13px'}}>${saveLabel}</button>
       </div>`}
     </div>
   </div>`;
 
-  // ── List ──
-  const ListPage = () => html`<div>
-    <div style=${{display:'flex',alignItems:'flex-start',justifyContent:'space-between',marginBottom:18,flexWrap:'wrap',gap:10}}>
+// ── FILE UPLOAD ──
+const FileUpload=({label,file,onFile,onRemove,accept='.pdf,.doc,.docx,.png,.jpg'})=>{
+  const ref=useRef(null);
+  const handleFile=e=>{
+    const f=e.target.files?.[0];
+    if(!f)return;
+    if(f.size>MAX_FILE_SIZE){alert(`Fichier trop volumineux (${(f.size/1024).toFixed(0)}KB). Limite: 800KB. Utilise le champ "Lien" à la place.`);e.target.value='';return;}
+    const reader=new FileReader();
+    reader.onload=ev=>onFile({name:f.name,data:ev.target.result,size:f.size,type:f.type});
+    reader.readAsDataURL(f);
+    e.target.value='';
+  };
+  return H`<div class="iw">
+    <label class="lbl">${label}</label>
+    <input type="file" accept=${accept} onChange=${handleFile} style=${{display:'none'}} ref=${ref}/>
+    ${!file?H`<div class=${`file-box`} onClick=${()=>ref.current?.click()} style=${{display:'flex',alignItems:'center',gap:10}}>
+      <span style=${{fontSize:24}}>📎</span>
       <div>
-        <h1 style=${{fontSize:26,fontFamily:"Georgia,serif",color:P.text,margin:'0 0 4px',fontWeight:400}}>Candidatures</h1>
-        <p style=${{fontSize:13,color:P.muted,margin:0}}>${cands.length} enregistrée${cands.length!==1?'s':''}</p>
+        <div style=${{fontSize:13,fontWeight:700,color:'var(--p)'}}>Cliquer pour uploader</div>
+        <div style=${{fontSize:11,color:'var(--faint)',fontWeight:600}}>PDF, Word, image — max 800KB</div>
       </div>
-      <button onClick=${openAdd} style=${{padding:'10px 18px',background:P.accent,color:'#fff',border:'none',borderRadius:9,cursor:'pointer',fontSize:14,fontWeight:700,fontFamily:'inherit'}}>+ Nouvelle</button>
-    </div>
-    <div style=${{position:'relative',marginBottom:12}}>
-      <span style=${{position:'absolute',left:12,top:'50%',transform:'translateY(-50%)',color:P.light,fontSize:16,pointerEvents:'none'}}>⌕</span>
-      <input value=${search} onInput=${e=>setSearch(e.target.value)} placeholder="Rechercher…" style=${{...IS,paddingLeft:34}} />
-    </div>
-    <div style=${{display:'flex',gap:6,marginBottom:16,flexWrap:'wrap'}}>
-      <button onClick=${()=>setFilter('all')} style=${{padding:'5px 12px',borderRadius:20,fontSize:11,fontWeight:600,border:`1.5px solid ${filter==='all'?P.accent:P.border}`,background:filter==='all'?P.accentLight:'transparent',color:filter==='all'?P.accent:P.muted,cursor:'pointer',fontFamily:'inherit'}}>Toutes (${cands.length})</button>
-      ${STATUTS.map(s=>{const n=cands.filter(c=>c.statut===s.key).length; if(!n) return null; return html`
-        <button key=${s.key} onClick=${()=>setFilter(s.key)} style=${{padding:'5px 12px',borderRadius:20,fontSize:11,fontWeight:600,border:`1.5px solid ${filter===s.key?P.accent:P.border}`,background:filter===s.key?P.accentLight:'transparent',color:filter===s.key?P.accent:P.muted,cursor:'pointer',fontFamily:'inherit'}}>${s.label} (${n})</button>`})}
-    </div>
-    ${filteredCands.length===0 ? html`<div style=${{textAlign:'center',padding:'60px 20px',color:P.light}}><div style=${{fontSize:36,marginBottom:10}}>🔍</div><div style=${{fontSize:13,color:P.muted}}>Aucune candidature trouvée.</div></div>`
-    : html`<div style=${{display:'flex',flexDirection:'column',gap:8}}>
-      ${filteredCands.map(c=>html`<${CandRow} key=${c.id} c=${c} onClick=${()=>{setSelectedId(c.id);navTo('detail');}} />`)}
+    </div>`:H`<div class="file-box has-file" style=${{display:'flex',alignItems:'center',gap:10}}>
+      <span style=${{fontSize:24}}}>${file.type?.includes('pdf')?'📄':file.type?.includes('image')?'🖼️':'📝'}</span>
+      <div style=${{flex:1,minWidth:0}}>
+        <div style=${{fontSize:13,fontWeight:700,color:'var(--text)',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>${file.name}</div>
+        <div style=${{fontSize:11,color:'var(--muted)',fontWeight:600}}>${(file.size/1024).toFixed(0)} KB</div>
+      </div>
+      <button onClick=${e=>{e.stopPropagation();onRemove();}} style=${{background:'var(--redL)',border:'none',borderRadius:8,width:28,height:28,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',fontSize:15,WebkitTapHighlightColor:'transparent'}}>×</button>
     </div>`}
   </div>`;
+};
 
-  // ── Detail ──
-  const DetailPage = () => {
-    if (!selected) return html`<div style=${{padding:40,color:P.muted,textAlign:'center'}}>Introuvable.</div>`;
-    const relances = [...(selected.relances||[])].sort((a,b)=>new Date(b.date)-new Date(a.date));
-    return html`<div>
-      <button onClick=${()=>navTo('list')} style=${{background:'none',border:'none',color:P.muted,cursor:'pointer',fontSize:13,marginBottom:16,padding:0,fontFamily:'inherit'}}>← Retour</button>
-      <div style=${{display:'flex',alignItems:'flex-start',justifyContent:'space-between',marginBottom:18,gap:10,flexWrap:'wrap'}}>
-        <div style=${{display:'flex',alignItems:'center',gap:14}}>
-          <div style=${{width:52,height:52,borderRadius:13,background:P.accentLight,display:'flex',alignItems:'center',justifyContent:'center',fontSize:20,fontWeight:700,color:P.accent,fontFamily:'Georgia,serif'}}>${ini(selected.entreprise)}</div>
-          <div>
-            <h1 style=${{fontSize:22,fontFamily:"Georgia,serif",color:P.text,margin:'0 0 4px',fontWeight:400}}>${selected.entreprise}</h1>
-            <div style=${{fontSize:13,color:P.muted}}>${selected.poste}${selected.lieu?` · ${selected.lieu}`:''}${selected.contrat?` · ${selected.contrat}`:''}</div>
-          </div>
-        </div>
-        <div style=${{display:'flex',gap:8,flexWrap:'wrap',alignItems:'center'}}>
-          <${Badge} statut=${selected.statut} />
-          <button onClick=${()=>openEdit(selected)} style=${{padding:'7px 14px',fontSize:12,borderRadius:7,cursor:'pointer',background:'transparent',border:`1.5px solid ${P.border}`,color:P.muted,fontFamily:'inherit'}}>Modifier</button>
-          <button onClick=${()=>deleteCand(selected.id)} style=${{padding:'7px 14px',fontSize:12,borderRadius:7,cursor:'pointer',background:P.dangerBg,border:`1.5px solid #f0d0d0`,color:P.danger,fontFamily:'inherit'}}>Supprimer</button>
-        </div>
-      </div>
-      <div style=${{background:P.card,border:`1.5px solid ${P.border}`,borderRadius:12,padding:'15px 18px',marginBottom:12}}>
-        <div style=${{...LS,marginBottom:10}}>Changer le statut</div>
-        <div style=${{display:'flex',gap:6,flexWrap:'wrap'}}>
-          ${STATUTS.map(s=>html`<button key=${s.key} onClick=${()=>setStatut(selected.id,s.key)} style=${{padding:'6px 12px',borderRadius:20,fontSize:11,fontWeight:700,border:`1.5px solid ${selected.statut===s.key?s.dot:P.border}`,background:selected.statut===s.key?s.bg:'transparent',color:selected.statut===s.key?s.color:P.muted,cursor:'pointer',fontFamily:'inherit',letterSpacing:'0.04em',textTransform:'uppercase'}}>${s.label}</button>`)}
-        </div>
-      </div>
-      <div style=${{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(140px,1fr))',gap:8,marginBottom:12}}>
-        ${[{l:'Postulation',v:fmtDate(selected.datePostulation)},{l:'Contrat',v:selected.contrat||'—'},{l:'Salaire',v:selected.salaire||'—'},{l:'Lieu',v:selected.lieu||'—'}].map(i=>html`
-          <div key=${i.l} style=${{background:P.card,border:`1.5px solid ${P.border}`,borderRadius:10,padding:'12px 14px'}}>
-            <div style=${{fontSize:10,fontWeight:700,color:P.light,textTransform:'uppercase',letterSpacing:'0.07em',marginBottom:4}}>${i.l}</div>
-            <div style=${{fontSize:13,color:P.text,fontWeight:600}}>${i.v}</div>
-          </div>`)}
-      </div>
-      ${selected.contact&&(selected.contact.nom||selected.contact.email||selected.contact.linkedin) && html`
-        <div style=${{background:P.card,border:`1.5px solid ${P.border}`,borderRadius:12,padding:'14px 18px',marginBottom:12}}>
-          <div style=${LS}>Contact</div>
-          ${selected.contact.nom   && html`<div style=${{fontSize:13,color:P.text,marginBottom:4}}>👤 <strong>${selected.contact.nom}</strong></div>`}
-          ${selected.contact.email && html`<div style=${{fontSize:13,color:P.muted,marginBottom:4}}>✉ ${selected.contact.email}</div>`}
-          ${selected.contact.linkedin && html`<div style=${{fontSize:13,color:P.muted}}>🔗 ${selected.contact.linkedin}</div>`}
-        </div>`}
-      ${selected.lienOffre && html`
-        <div style=${{background:P.accentLight,border:`1.5px solid ${P.accentBorder}`,borderRadius:10,padding:'12px 16px',marginBottom:12}}>
-          <a href=${selected.lienOffre} target="_blank" rel="noopener noreferrer" style=${{fontSize:13,color:P.accent,textDecoration:'none',fontWeight:700}}>🔗 Voir l'offre d'emploi →</a>
-        </div>`}
-      ${selected.notes && html`
-        <div style=${{background:P.card,border:`1.5px solid ${P.border}`,borderRadius:12,padding:'14px 18px',marginBottom:12}}>
-          <div style=${LS}>Notes</div>
-          <p style=${{fontSize:13,color:P.text,margin:0,lineHeight:1.7,whiteSpace:'pre-wrap'}}>${selected.notes}</p>
-        </div>`}
-      <div style=${{background:P.card,border:`1.5px solid ${P.border}`,borderRadius:12,padding:'16px 18px'}}>
-        <div style=${{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:14}}>
-          <div style=${LS}>Relances (${relances.length})</div>
-          <button onClick=${openAddRel} style=${{padding:'6px 14px',fontSize:12,borderRadius:7,cursor:'pointer',background:P.accent,border:'none',color:'#fff',fontFamily:'inherit',fontWeight:700}}>+ Ajouter</button>
-        </div>
-        ${relances.length===0 ? html`<div style=${{textAlign:'center',padding:'20px 0',color:P.light,fontSize:12}}>Aucune relance enregistrée.</div>`
-        : relances.map((r,i) => {
-          const sc = RELANCE_COLORS[r.statut] || RELANCE_COLORS['Envoyée'];
-          return html`<div key=${r.id} style=${{display:'flex',gap:12,paddingBottom:12,marginBottom:12,borderBottom:i<relances.length-1?`1px solid ${P.border}`:'none'}}>
-            <div style=${{display:'flex',flexDirection:'column',alignItems:'center',gap:3,flexShrink:0}}>
-              <div style=${{width:8,height:8,borderRadius:'50%',background:P.accent,marginTop:3}} />
-              ${i<relances.length-1 && html`<div style=${{width:1,flex:1,minHeight:16,background:P.border}} />`}
-            </div>
-            <div style=${{flex:1}}>
-              <div style=${{display:'flex',alignItems:'center',gap:7,flexWrap:'wrap',marginBottom:r.notes?4:0}}>
-                <span style=${{fontSize:13,fontWeight:700,color:P.text}}>${r.type}</span>
-                <span style=${{fontSize:10,fontWeight:700,padding:'2px 8px',borderRadius:8,background:sc.bg,color:sc.c}}>${r.statut}</span>
-                <span style=${{fontSize:11,color:P.light}}>${fmtDate(r.date)}</span>
-                <button onClick=${()=>delRel(r.id)} style=${{marginLeft:'auto',background:'none',border:'none',cursor:'pointer',color:P.light,fontSize:16,padding:'0 3px',lineHeight:1}}>×</button>
-              </div>
-              ${r.notes && html`<p style=${{margin:0,fontSize:12,color:P.muted,lineHeight:1.6}}>${r.notes}</p>`}
-            </div>
-          </div>`;
-        })}
-      </div>
-    </div>`;
+// ── PASSWORD FIELD ──
+const PwField=({label,value,onChange,placeholder='Mot de passe du site…'})=>{
+  const [show,setShow]=useState(false);
+  return H`<div class="iw">
+    ${label&&H`<label class="lbl">${label}</label>`}
+    <div style=${{position:'relative'}}>
+      <input class="inp" type=${show?'text':'password'} value=${value||''} onInput=${e=>onChange(e.target.value)} placeholder=${placeholder} style=${{paddingRight:42}}/>
+      <button onClick=${()=>setShow(v=>!v)} style=${{position:'absolute',right:11,top:'50%',transform:'translateY(-50%)',background:'none',border:'none',cursor:'pointer',fontSize:16,lineHeight:1,WebkitTapHighlightColor:'transparent'}}>${show?'🙈':'👁️'}</button>
+    </div>
+    <div style=${{fontSize:10.5,color:'var(--faint)',fontWeight:600,marginTop:4}}>⚠️ Stocké dans ta base de données personnelle Firestore</div>
+  </div>`;
+};
+
+// ── EMPTY CAND ──
+const newCand=()=>({
+  id:mkId(),entreprise:'',poste:'',lieu:'',contrat:'CDI',
+  datePostulation:new Date().toISOString().split('T')[0],
+  statut:'envoyée',lienOffre:'',salaire:'',
+  contact:{nom:'',email:'',linkedin:''},
+  notes:'',relances:[],
+  cv:null,lm:null,cvLink:'',lmLink:'',
+  siteLogin:'',sitePassword:'',
+  createdAt:Date.now(),updatedAt:Date.now(),
+});
+
+// ── CAND FORM ──
+const CandForm=({init,onClose,onSave,existing})=>{
+  const c=init||newCand();
+  const [f,setF]=useState({...c,contact:{...(c.contact||{})}});
+  const u=(k,v)=>setF(p=>({...p,[k]:v}));
+  const uc=(k,v)=>setF(p=>({...p,contact:{...p.contact,[k]:v}}));
+  const isEdit=existing;
+  const save=()=>{
+    if(!f.entreprise.trim()&&!f.poste.trim())return;
+    onSave({...f,updatedAt:Date.now(),...(!isEdit?{createdAt:Date.now()}:{})});
+    onClose();
   };
+  return H`<${Modal} title=${isEdit?'Modifier':'Nouvelle candidature'} onClose=${onClose} onSave=${save} saveLabel=${isEdit?'Modifier ✓':'Ajouter ✓'}>
+    <div style=${{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'0 12px'}}>
+      <div style=${{gridColumn:'1/-1'}}><${Inp} label="Entreprise *" value=${f.entreprise} onChange=${v=>u('entreprise',v)} placeholder="Google, LVMH…"/></div>
+      <div style=${{gridColumn:'1/-1'}}><${Inp} label="Poste *" value=${f.poste} onChange=${v=>u('poste',v)} placeholder="Chef de Projet, Dev…"/></div>
+      <${Inp} label="Lieu" value=${f.lieu} onChange=${v=>u('lieu',v)} placeholder="Paris"/>
+      <${Sel} label="Contrat" value=${f.contrat} onChange=${v=>u('contrat',v)} opts=${CONTRATS}/>
+      <${Inp} label="Date" value=${f.datePostulation} onChange=${v=>u('datePostulation',v)} type="date"/>
+      <${Sel} label="Statut" value=${f.statut} onChange=${v=>u('statut',v)} opts=${STATUTS.map(s=>({v:s.k,l:`${s.e} ${s.l}`}))}/>
+      <div style=${{gridColumn:'1/-1'}}><${Inp} label="Salaire souhaité" value=${f.salaire} onChange=${v=>u('salaire',v)} placeholder="40–45K€"/></div>
+      <div style=${{gridColumn:'1/-1'}}><${Inp} label="Lien de l'offre" value=${f.lienOffre} onChange=${v=>u('lienOffre',v)} placeholder="https://…"/></div>
+    </div>
 
-  // ── Relances page ──
-  const RelancesPage = () => {
-    const urgentes   = cands.filter(c=>['envoyée','vue'].includes(c.statut)&&daysSince(c.datePostulation)>=7);
-    const entretiens = cands.filter(c=>c.statut==='entretien');
-    const all        = cands.flatMap(c=>(c.relances||[]).map(r=>({...r,cand:c}))).sort((a,b)=>new Date(b.date)-new Date(a.date));
-    return html`<div>
-      <h1 style=${{fontSize:26,fontFamily:"Georgia,serif",color:P.text,margin:'0 0 4px',fontWeight:400}}>Relances</h1>
-      <p style=${{fontSize:13,color:P.muted,margin:'0 0 22px'}}>Prises de contact et suivi</p>
-      ${urgentes.length>0 && html`
-        <div style=${{marginBottom:22}}>
-          <${STitle}>À relancer (${urgentes.length})</${STitle}>
-          <div style=${{display:'flex',flexDirection:'column',gap:8}}>
-            ${urgentes.map(c=>html`<div key=${c.id} style=${{display:'flex',alignItems:'center',gap:12,background:P.card,border:`1.5px solid ${P.accentBorder}`,borderRadius:12,padding:'13px 16px'}}>
-              <div style=${{width:38,height:38,borderRadius:9,background:P.accentLight,display:'flex',alignItems:'center',justifyContent:'center',fontSize:14,fontWeight:700,color:P.accent,fontFamily:'Georgia,serif',flexShrink:0}}>${ini(c.entreprise)}</div>
-              <div style=${{flex:1,minWidth:0}}>
-                <div style=${{fontSize:13,fontWeight:700,color:P.text}}>${c.entreprise}</div>
-                <div style=${{fontSize:11,color:P.muted}}>${c.poste}</div>
-              </div>
-              <div style=${{display:'flex',gap:8,alignItems:'center'}}>
-                <span style=${{fontSize:11,color:P.accent,fontWeight:700}}>+${daysSince(c.datePostulation)}j</span>
-                <button onClick=${()=>{setSelectedId(c.id);navTo('detail');}} style=${{padding:'5px 11px',fontSize:11,borderRadius:6,background:P.accent,border:'none',color:'#fff',cursor:'pointer',fontFamily:'inherit',fontWeight:600}}>Ouvrir →</button>
-              </div>
-            </div>`)}
+    <div style=${{borderTop:'1px solid var(--border)',paddingTop:13,marginTop:4,marginBottom:13}}>
+      <div style=${{fontSize:12,fontWeight:800,color:'var(--muted)',textTransform:'uppercase',letterSpacing:'.08em',marginBottom:12}}>📎 Documents</div>
+      <${FileUpload} label="CV" file=${f.cv} onFile=${v=>u('cv',v)} onRemove=${()=>u('cv',null)}/>
+      <${Inp} label="Lien CV (Drive, Dropbox…)" value=${f.cvLink} onChange=${v=>u('cvLink',v)} placeholder="https://drive.google.com/…"/>
+      <${FileUpload} label="Lettre de motivation" file=${f.lm} onFile=${v=>u('lm',v)} onRemove=${()=>u('lm',null)}/>
+      <${Inp} label="Lien lettre de motivation" value=${f.lmLink} onChange=${v=>u('lmLink',v)} placeholder="https://drive.google.com/…"/>
+    </div>
+
+    <div style=${{borderTop:'1px solid var(--border)',paddingTop:13,marginTop:4,marginBottom:13}}>
+      <div style=${{fontSize:12,fontWeight:800,color:'var(--muted)',textTransform:'uppercase',letterSpacing:'.08em',marginBottom:12}}>🔐 Accès au site</div>
+      <${Inp} label="Email / Identifiant" value=${f.siteLogin} onChange=${v=>u('siteLogin',v)} placeholder="ton@email.com"/>
+      <${PwField} label="Mot de passe" value=${f.sitePassword} onChange=${v=>u('sitePassword',v)}/>
+    </div>
+
+    <div style=${{borderTop:'1px solid var(--border)',paddingTop:13,marginTop:4}}>
+      <div style=${{fontSize:12,fontWeight:800,color:'var(--muted)',textTransform:'uppercase',letterSpacing:'.08em',marginBottom:12}}>👤 Contact</div>
+      <div style=${{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'0 12px'}}>
+        <${Inp} label="Nom" value=${f.contact?.nom||''} onChange=${v=>uc('nom',v)}/>
+        <${Inp} label="Email" value=${f.contact?.email||''} onChange=${v=>uc('email',v)}/>
+        <div style=${{gridColumn:'1/-1'}}><${Inp} label="LinkedIn" value=${f.contact?.linkedin||''} onChange=${v=>uc('linkedin',v)} placeholder="https://linkedin.com/in/…"/></div>
+      </div>
+      <${Inp} label="Notes" value=${f.notes} onChange=${v=>u('notes',v)} placeholder="Infos utiles, impressions…" rows=${3}/>
+    </div>
+  </${Modal}>`;
+};
+
+// ── RELANCE FORM ──
+const RelForm=({onClose,onSave})=>{
+  const [d,setD]=useState({date:new Date().toISOString().split('T')[0],type:'Email',statut:'Envoyée',notes:''});
+  return H`<${Modal} title="Ajouter une relance" onClose=${onClose} onSave=${()=>{onSave({...d,id:mkId()});onClose();}} saveLabel="Ajouter ✓">
+    <${Inp} label="Date" value=${d.date} onChange=${v=>setD(p=>({...p,date:v}))} type="date"/>
+    <${Sel} label="Type de contact" value=${d.type} onChange=${v=>setD(p=>({...p,type:v}))} opts=${RT}/>
+    <${Sel} label="Statut" value=${d.statut} onChange=${v=>setD(p=>({...p,statut:v}))} opts=${RS}/>
+    <${Inp} label="Notes" value=${d.notes} onChange=${v=>setD(p=>({...p,notes:v}))} placeholder="Contenu, réponse reçue…" rows=${3}/>
+  </${Modal}>`;
+};
+
+// ── DASHBOARD ──
+const Dashboard=({cands,urgent,go})=>{
+  const stats={total:cands.length,actives:cands.filter(c=>!['refusée','abandonnée'].includes(c.statut)).length,entretiens:cands.filter(c=>c.statut==='entretien').length,offres:cands.filter(c=>c.statut==='offre').length};
+  const taux=cands.length?Math.round(cands.filter(c=>c.statut==='offre').length/cands.length*100):0;
+  const SC=[{l:'Total',v:stats.total,c:'#6C47FF',bg:'#EDE8FF'},{l:'Actives',v:stats.actives,c:'#F59E0B',bg:'#FEF3C7'},{l:'Entretiens',v:stats.entretiens,c:'#10B981',bg:'#D1FAE5'},{l:'Offres',v:stats.offres,c:'#3B82F6',bg:'#DBEAFE'},{l:'Taux',v:`${taux}%`,c:'#8B5CF6',bg:'#EDE9FE'}];
+  return H`<div class="pg">
+    <div style=${{marginBottom:18}}>
+      <h1 style=${{fontSize:26,fontWeight:900,letterSpacing:'-.03em',marginBottom:3}}>Tableau de bord</h1>
+      <p style=${{fontSize:13,color:'var(--muted)',fontWeight:600}}>Suis ta recherche d'emploi 🎯</p>
+    </div>
+    <div style=${{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(100px,1fr))',gap:8,marginBottom:16}}>
+      ${SC.map((s,i)=>H`<div key=${s.l} class="fu card" style=${{padding:'13px 13px',animationDelay:`${i*50}ms`}}>
+        <div style=${{fontSize:9.5,fontWeight:800,color:'var(--faint)',textTransform:'uppercase',letterSpacing:'.08em',marginBottom:6}}>${s.l}</div>
+        <div style=${{fontSize:26,fontWeight:900,color:s.c,lineHeight:1}}>${s.v}</div>
+      </div>`)}
+    </div>
+    ${urgent.length>0&&H`<div class="fu card" style=${{padding:'14px 16px',marginBottom:14,background:'#FFFBEB',border:'1.5px solid #FDE68A',animationDelay:'200ms'}}>
+      <div style=${{display:'flex',alignItems:'center',gap:7,marginBottom:11}}>
+        <span style=${{fontSize:16}}>⏰</span>
+        <span style=${{fontSize:13,fontWeight:800,color:'#92400E'}}>À relancer — ${urgent.length} candidature${urgent.length>1?'s':''}</span>
+      </div>
+      ${urgent.slice(0,4).map((c,i)=>H`<div key=${c.id} onClick=${()=>go('detail',c.id)} style=${{display:'flex',alignItems:'center',gap:11,padding:'9px 0',cursor:'pointer',borderBottom:i<Math.min(urgent.length,4)-1?'1px dashed #FDE68A':'none'}}>
+        <div style=${{width:34,height:34,borderRadius:10,background:'linear-gradient(135deg,#F59E0B,#F97316)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:12,fontWeight:900,color:'#fff',flexShrink:0}}>${ini(c.entreprise)}</div>
+        <div style=${{flex:1,minWidth:0}}>
+          <div style=${{fontSize:13,fontWeight:700,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>${c.entreprise}</div>
+          <div style=${{fontSize:11,color:'var(--muted)',fontWeight:600}}>${c.poste}</div>
+        </div>
+        <span style=${{fontSize:11,color:'#D97706',fontWeight:800,background:'#FEF3C7',padding:'3px 9px',borderRadius:50}}>+${daysAgo(c.datePostulation)}j →</span>
+      </div>`)}
+    </div>`}
+    <div>
+      <div style=${{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:11}}>
+        <h2 style=${{fontSize:16,fontWeight:800}}>Récentes</h2>
+        ${cands.length>5&&H`<button onClick=${()=>go('list')} style=${{background:'none',border:'none',color:'var(--p)',fontWeight:800,fontSize:12,cursor:'pointer',fontFamily:'inherit'}}>Tout voir →</button>`}
+      </div>
+      ${cands.length===0?H`<div class="card" style=${{padding:'34px 18px',textAlign:'center'}}>
+        <div style=${{fontSize:52,marginBottom:10,display:'block'}}>📋</div>
+        <div style=${{fontSize:14,fontWeight:800,marginBottom:5}}>Aucune candidature</div>
+        <div style=${{fontSize:12,color:'var(--muted)',marginBottom:16,lineHeight:1.6,fontWeight:600}}>Commence à suivre ta recherche d'emploi !</div>
+      </div>`:H`<div class="card" style=${{padding:'3px 14px'}}>
+        ${[...cands].sort((a,b)=>b.updatedAt-a.updatedAt).slice(0,6).map(c=>H`<div key=${c.id} class="tx" onClick=${()=>go('detail',c.id)}>
+          <div style=${{width:40,height:40,borderRadius:12,background:`linear-gradient(135deg,${gS(c.statut).dot},${gS(c.statut).c})`,display:'flex',alignItems:'center',justifyContent:'center',fontSize:13,fontWeight:900,color:'#fff',flexShrink:0}}>${ini(c.entreprise)}</div>
+          <div style=${{flex:1,minWidth:0}}>
+            <div style=${{fontSize:13.5,fontWeight:700,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>${c.entreprise}</div>
+            <div style=${{fontSize:11,color:'var(--muted)',fontWeight:600}}>${c.poste}${c.lieu?` · ${c.lieu}`:''}${c.contrat?` · ${c.contrat}`:''}</div>
           </div>
-        </div>`}
-      ${entretiens.length>0 && html`
-        <div style=${{marginBottom:22}}>
-          <${STitle}>Entretiens (${entretiens.length})</${STitle}>
-          <div style=${{display:'flex',flexDirection:'column',gap:8}}>
-            ${entretiens.map(c=>html`<div key=${c.id} class="card-row" onClick=${()=>{setSelectedId(c.id);navTo('detail');}} style=${{display:'flex',alignItems:'center',gap:12,background:P.card,border:`1.5px solid ${P.border}`,borderRadius:12,padding:'13px 16px'}}>
-              <div style=${{width:38,height:38,borderRadius:9,background:'#e2f5ea',display:'flex',alignItems:'center',justifyContent:'center',fontSize:14,fontWeight:700,color:'#2a6840',fontFamily:'Georgia,serif',flexShrink:0}}>${ini(c.entreprise)}</div>
-              <div style=${{flex:1}}><div style=${{fontSize:13,fontWeight:700,color:P.text}}>${c.entreprise}</div><div style=${{fontSize:11,color:P.muted}}>${c.poste}</div></div>
-              <${Badge} statut="entretien" sm=${true} />
-            </div>`)}
+          <div style=${{display:'flex',flexDirection:'column',alignItems:'flex-end',gap:4,flexShrink:0}}>
+            <${Badge} k=${c.statut} sm=${true}/>
+            <span style=${{fontSize:10,color:'var(--faint)',fontWeight:700}}>${daysAgo(c.datePostulation)===0?"Auj.":`${daysAgo(c.datePostulation)}j`}</span>
           </div>
-        </div>`}
+        </div>`)}
+      </div>`}
+    </div>
+    <div style=${{height:10}}/>
+  </div>`;
+};
+
+// ── LIST ──
+const List=({cands,go})=>{
+  const [filt,setFilt]=useState('all');
+  const [q,setQ]=useState('');
+  const shown=cands.filter(c=>filt==='all'||c.statut===filt).filter(c=>!q||[c.entreprise,c.poste,c.lieu].join(' ').toLowerCase().includes(q.toLowerCase())).sort((a,b)=>b.updatedAt-a.updatedAt);
+  return H`<div class="pg">
+    <div style=${{display:'flex',alignItems:'flex-start',justifyContent:'space-between',marginBottom:16}}>
       <div>
-        <${STitle}>Historique (${all.length})</${STitle}>
-        ${all.length===0 ? html`<div style=${{textAlign:'center',padding:'30px 0',color:P.light,fontSize:12}}>Aucune relance enregistrée.</div>`
-        : html`<div style=${{display:'flex',flexDirection:'column',gap:8}}>
-          ${all.map(r=>{const sc=RELANCE_COLORS[r.statut]||RELANCE_COLORS['Envoyée']; return html`
-            <div key=${r.id} style=${{display:'flex',alignItems:'flex-start',gap:12,background:P.card,border:`1.5px solid ${P.border}`,borderRadius:12,padding:'13px 16px'}}>
-              <div style=${{width:34,height:34,borderRadius:8,background:P.accentLight,display:'flex',alignItems:'center',justifyContent:'center',fontSize:12,fontWeight:700,color:P.accent,flexShrink:0,fontFamily:'Georgia,serif'}}>${ini(r.cand.entreprise)}</div>
-              <div style=${{flex:1,minWidth:0}}>
-                <div style=${{display:'flex',alignItems:'center',gap:6,flexWrap:'wrap',marginBottom:3}}>
-                  <span style=${{fontSize:12,fontWeight:700,color:P.text}}>${r.cand.entreprise}</span>
-                  <span style=${{fontSize:11,color:P.muted}}>— ${r.type}</span>
-                  <span style=${{fontSize:10,fontWeight:700,padding:'1px 7px',borderRadius:8,background:sc.bg,color:sc.c}}>${r.statut}</span>
-                </div>
-                <div style=${{fontSize:11,color:P.light}}>${r.cand.poste} · ${fmtDate(r.date)}</div>
-                ${r.notes&&html`<div style=${{fontSize:11,color:P.muted,marginTop:3}}>${r.notes}</div>`}
-              </div>
-              <button onClick=${()=>{setSelectedId(r.cand.id);navTo('detail');}} style=${{padding:'4px 10px',fontSize:10,borderRadius:5,background:'transparent',border:`1.5px solid ${P.border}`,color:P.muted,cursor:'pointer',fontFamily:'inherit',flexShrink:0}}>Ouvrir</button>
-            </div>`;
-          })}
-        </div>`}
+        <h1 style=${{fontSize:26,fontWeight:900,letterSpacing:'-.03em',marginBottom:2}}>Candidatures</h1>
+        <p style=${{fontSize:13,color:'var(--muted)',fontWeight:600}}>${cands.length} au total</p>
       </div>
+    </div>
+    <div style=${{position:'relative',marginBottom:11}}>
+      <span style=${{position:'absolute',left:11,top:'50%',transform:'translateY(-50%)',fontSize:16,color:'var(--faint)',pointerEvents:'none'}}>🔍</span>
+      <input class="inp" value=${q} onInput=${e=>setQ(e.target.value)} placeholder="Rechercher…" style=${{paddingLeft:34,paddingTop:10,paddingBottom:10}}/>
+    </div>
+    <div style=${{display:'flex',gap:6,overflowX:'auto',paddingBottom:6,marginBottom:13}}>
+      <button class=${`chip ${filt==='all'?'on':''}`} onClick=${()=>setFilt('all')}>Tout (${cands.length})</button>
+      ${STATUTS.map(s=>{const n=cands.filter(c=>c.statut===s.k).length;if(!n)return null;return H`<button key=${s.k} class=${`chip ${filt===s.k?'on':''}`} onClick=${()=>setFilt(s.k)}>${s.e} ${s.l} (${n})</button>`;})}
+    </div>
+    ${shown.length===0?H`<div style=${{textAlign:'center',padding:'50px 0'}}>
+      <div style=${{fontSize:40,marginBottom:9}}>🔍</div>
+      <div style=${{fontSize:14,fontWeight:700,color:'var(--muted)'}}>Aucune trouvée</div>
+    </div>`:H`<div style=${{display:'flex',flexDirection:'column',gap:8}}>
+      ${shown.map((c,i)=>H`<div key=${c.id} class="fu card" style=${{padding:'13px 15px',cursor:'pointer',display:'flex',alignItems:'center',gap:12,animationDelay:`${i*40}ms`}} onClick=${()=>go('detail',c.id)}>
+        <div style=${{width:44,height:44,borderRadius:13,background:`linear-gradient(135deg,${gS(c.statut).dot},${gS(c.statut).c})`,display:'flex',alignItems:'center',justifyContent:'center',fontSize:14,fontWeight:900,color:'#fff',flexShrink:0}}>${ini(c.entreprise)}</div>
+        <div style=${{flex:1,minWidth:0}}>
+          <div style=${{fontSize:14,fontWeight:800,marginBottom:2,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>${c.entreprise}</div>
+          <div style=${{fontSize:11,color:'var(--muted)',fontWeight:600,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>${c.poste}${c.lieu?` · ${c.lieu}`:''}${c.contrat?` · ${c.contrat}`:''}</div>
+        </div>
+        <div style=${{display:'flex',flexDirection:'column',alignItems:'flex-end',gap:4,flexShrink:0}}>
+          <${Badge} k=${c.statut} sm=${true}/>
+          <span style=${{fontSize:10,color:'var(--faint)',fontWeight:700}}>${daysAgo(c.datePostulation)===0?"Auj.":`${daysAgo(c.datePostulation)}j`}${(c.relances||[]).length>0?H`<span style=${{color:'var(--p)',marginLeft:4,fontWeight:800}}>${c.relances.length}R</span>`:''}</span>
+        </div>
+      </div>`)}
+    </div>`}
+    <div style=${{height:8}}/>
+  </div>`;
+};
+
+// ── DETAIL ──
+const Detail=({cand,go,onEdit,onDelete,onStatut,onAddRel,onDelRel})=>{
+  const [showPw,setShowPw]=useState(false);
+  const [relOpen,setRelOpen]=useState(false);
+  if(!cand)return H`<div style=${{padding:40,textAlign:'center',color:'var(--muted)'}}>Introuvable.</div>`;
+  const rels=[...(cand.relances||[])].sort((a,b)=>b.date.localeCompare(a.date));
+  const s=gS(cand.statut);
+  const RC={Envoyée:{bg:'#FFFBEB',c:'#D97706'},Répondue:{bg:'#ECFDF5',c:'#047857'},Ignorée:{bg:'#FEF2F2',c:'#DC2626'}};
+  const hasDocs=cand.cv||cand.lm||cand.cvLink||cand.lmLink;
+  const hasCreds=cand.siteLogin||cand.sitePassword;
+  const downloadFile=(file,name)=>{const a=document.createElement('a');a.href=file.data;a.download=file.name||name;a.click();};
+
+  return H`<div>
+    <div style=${{background:`linear-gradient(135deg,${s.dot},${s.c})`,padding:'calc(var(--ST) + 16px) 16px 28px',position:'relative',overflow:'hidden'}}>
+      <div style=${{position:'absolute',top:-40,right:-40,width:160,height:160,borderRadius:'50%',background:'rgba(255,255,255,.07)'}}/>
+      <button onClick=${()=>go('list')} style=${{background:'rgba(255,255,255,.18)',border:'none',borderRadius:10,padding:'7px 13px',color:'#fff',cursor:'pointer',fontFamily:'inherit',fontSize:12,fontWeight:700,marginBottom:16,WebkitTapHighlightColor:'transparent'}}>← Retour</button>
+      <div style=${{display:'flex',alignItems:'center',gap:14}}>
+        <div style=${{width:54,height:54,borderRadius:15,background:'rgba(255,255,255,.2)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:19,fontWeight:900,color:'#fff',flexShrink:0}}>${ini(cand.entreprise)}</div>
+        <div>
+          <div style=${{fontSize:21,fontWeight:900,color:'#fff',lineHeight:1.1,marginBottom:4}}>${cand.entreprise}</div>
+          <div style=${{fontSize:13,color:'rgba(255,255,255,.78)',fontWeight:600}}>${cand.poste}${cand.lieu?` · ${cand.lieu}`:''}${cand.contrat?` · ${cand.contrat}`:''}</div>
+        </div>
+      </div>
+    </div>
+
+    <div style=${{padding:'0 14px 20px',marginTop:-14,position:'relative',zIndex:1}}>
+      <div class="card" style=${{padding:'13px 15px',marginBottom:11}}>
+        <div class="lbl" style=${{marginBottom:10}}>Changer le statut</div>
+        <div style=${{display:'flex',gap:6,flexWrap:'wrap'}}>
+          ${STATUTS.map(st=>H`<button key=${st.k} onClick=${()=>onStatut(cand.id,st.k)} style=${{padding:'6px 11px',borderRadius:50,fontSize:10,fontWeight:800,border:`2px solid ${cand.statut===st.k?st.dot:'var(--border)'}`,background:cand.statut===st.k?st.bg:'transparent',color:cand.statut===st.k?st.c:'var(--faint)',cursor:'pointer',fontFamily:'inherit',textTransform:'uppercase',letterSpacing:'.04em',WebkitTapHighlightColor:'transparent'}}>${st.e} ${st.l}</button>`)}
+        </div>
+      </div>
+
+      <div style=${{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8,marginBottom:11}}>
+        ${[{l:'Postulation',v:fd(cand.datePostulation)},{l:'Contrat',v:cand.contrat||'—'},{l:'Salaire',v:cand.salaire||'—'},{l:'Lieu',v:cand.lieu||'—'}].map(item=>H`<div key=${item.l} class="card" style=${{padding:'11px 13px'}}>
+          <div class="lbl" style=${{marginBottom:3}}>${item.l}</div>
+          <div style=${{fontSize:13,fontWeight:700}}>${item.v}</div>
+        </div>`)}
+      </div>
+
+      ${hasDocs&&H`<div class="card" style=${{padding:'13px 15px',marginBottom:11}}>
+        <div class="lbl" style=${{marginBottom:11}}>📎 Documents</div>
+        <div style=${{display:'flex',flexDirection:'column',gap:9}}>
+          ${cand.cv&&H`<div style=${{display:'flex',alignItems:'center',gap:10,background:'#F5F3FF',borderRadius:11,padding:'10px 12px'}}>
+            <span style=${{fontSize:22}}>${cand.cv.type?.includes('pdf')?'📄':'📝'}</span>
+            <div style=${{flex:1,minWidth:0}}>
+              <div style=${{fontSize:13,fontWeight:700,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>CV — ${cand.cv.name}</div>
+              <div style=${{fontSize:10.5,color:'var(--muted)',fontWeight:600}}>${(cand.cv.size/1024).toFixed(0)} KB</div>
+            </div>
+            <button onClick=${()=>downloadFile(cand.cv,'cv')} class="btn btn-p btn-sm">⬇ Ouvrir</button>
+          </div>`}
+          ${cand.cvLink&&H`<a href=${cand.cvLink} target="_blank" rel="noopener noreferrer" style=${{display:'flex',alignItems:'center',gap:9,background:'#F5F3FF',borderRadius:11,padding:'10px 12px',textDecoration:'none'}}>
+            <span style=${{fontSize:20}}>🔗</span>
+            <div style=${{flex:1}}>
+              <div style=${{fontSize:13,fontWeight:700,color:'var(--p)'}}>CV — Lien externe</div>
+              <div style=${{fontSize:10.5,color:'var(--muted)',fontWeight:600,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>${cand.cvLink}</div>
+            </div>
+          </a>`}
+          ${cand.lm&&H`<div style=${{display:'flex',alignItems:'center',gap:10,background:'#F5F3FF',borderRadius:11,padding:'10px 12px'}}>
+            <span style=${{fontSize:22}}>📝</span>
+            <div style=${{flex:1,minWidth:0}}>
+              <div style=${{fontSize:13,fontWeight:700,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>LM — ${cand.lm.name}</div>
+              <div style=${{fontSize:10.5,color:'var(--muted)',fontWeight:600}}>${(cand.lm.size/1024).toFixed(0)} KB</div>
+            </div>
+            <button onClick=${()=>downloadFile(cand.lm,'lettre')} class="btn btn-p btn-sm">⬇ Ouvrir</button>
+          </div>`}
+          ${cand.lmLink&&H`<a href=${cand.lmLink} target="_blank" rel="noopener noreferrer" style=${{display:'flex',alignItems:'center',gap:9,background:'#F5F3FF',borderRadius:11,padding:'10px 12px',textDecoration:'none'}}>
+            <span style=${{fontSize:20}}>🔗</span>
+            <div style=${{flex:1}}>
+              <div style=${{fontSize:13,fontWeight:700,color:'var(--p)'}}>Lettre — Lien externe</div>
+              <div style=${{fontSize:10.5,color:'var(--muted)',fontWeight:600,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>${cand.lmLink}</div>
+            </div>
+          </a>`}
+        </div>
+      </div>`}
+
+      ${hasCreds&&H`<div class="card" style=${{padding:'13px 15px',marginBottom:11}}>
+        <div class="lbl" style=${{marginBottom:11}}>🔐 Accès au site</div>
+        ${cand.siteLogin&&H`<div style=${{display:'flex',alignItems:'center',gap:8,marginBottom:8}}>
+          <span style=${{fontSize:15}}>👤</span>
+          <div>
+            <div style=${{fontSize:10.5,color:'var(--faint)',fontWeight:700}}>IDENTIFIANT</div>
+            <div style=${{fontSize:13,fontWeight:700,color:'var(--text)'}}>${cand.siteLogin}</div>
+          </div>
+        </div>`}
+        ${cand.sitePassword&&H`<div style=${{display:'flex',alignItems:'center',gap:8}}>
+          <span style=${{fontSize:15}}>🔑</span>
+          <div style=${{flex:1}}>
+            <div style=${{fontSize:10.5,color:'var(--faint)',fontWeight:700}}>MOT DE PASSE</div>
+            <div style=${{fontSize:13,fontWeight:700,fontFamily:'monospace',letterSpacing:showPw?'.05em':'.12em'}}>${showPw?cand.sitePassword:'•'.repeat(Math.min(cand.sitePassword.length,12))}</div>
+          </div>
+          <button onClick=${()=>setShowPw(v=>!v)} style=${{background:'rgba(108,71,255,.1)',border:'none',borderRadius:9,width:32,height:32,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',fontSize:15,WebkitTapHighlightColor:'transparent'}}>${showPw?'🙈':'👁️'}</button>
+        </div>`}
+      </div>`}
+
+      ${cand.contact&&(cand.contact.nom||cand.contact.email||cand.contact.linkedin)&&H`<div class="card" style=${{padding:'13px 15px',marginBottom:11}}>
+        <div class="lbl" style=${{marginBottom:9}}>👤 Contact</div>
+        ${cand.contact.nom&&H`<div style=${{fontSize:13,fontWeight:700,marginBottom:5}}>👤 <strong>${cand.contact.nom}</strong></div>`}
+        ${cand.contact.email&&H`<div style=${{fontSize:12,color:'var(--muted)',fontWeight:600,marginBottom:4}}>✉️ ${cand.contact.email}</div>`}
+        ${cand.contact.linkedin&&H`<a href=${cand.contact.linkedin} target="_blank" rel="noopener noreferrer" style=${{fontSize:12,color:'var(--p)',fontWeight:700,textDecoration:'none'}}>🔗 LinkedIn →</a>`}
+      </div>`}
+
+      ${cand.lienOffre&&H`<a href=${cand.lienOffre} target="_blank" rel="noopener noreferrer" style=${{display:'flex',alignItems:'center',gap:9,padding:'13px 15px',background:'rgba(108,71,255,.07)',borderRadius:16,border:'1.5px solid rgba(108,71,255,.15)',textDecoration:'none',marginBottom:11}}>
+        <span style=${{fontSize:18}}>🔗</span>
+        <span style=${{fontSize:13,fontWeight:700,color:'var(--p)',flex:1}}>Voir l'offre d'emploi</span>
+        <span style=${{color:'var(--p)',fontSize:14}}>→</span>
+      </a>`}
+
+      ${cand.notes&&H`<div class="card" style=${{padding:'13px 15px',marginBottom:11}}>
+        <div class="lbl" style=${{marginBottom:7}}>📝 Notes</div>
+        <p style=${{fontSize:13,color:'var(--muted)',margin:0,lineHeight:1.7,fontWeight:600,whiteSpace:'pre-wrap'}}>${cand.notes}</p>
+      </div>`}
+
+      <div class="card" style=${{padding:'13px 15px',marginBottom:11}}>
+        <div style=${{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:12}}>
+          <div style=${{fontSize:14,fontWeight:800}}>🔔 Relances (${rels.length})</div>
+          <button onClick=${()=>setRelOpen(true)} class="btn btn-p btn-sm">+ Ajouter</button>
+        </div>
+        ${rels.length===0?H`<div style=${{textAlign:'center',padding:'16px 0',color:'var(--faint)'}}>
+          <div style=${{fontSize:28,marginBottom:6}}>📭</div>
+          <div style=${{fontSize:12,fontWeight:700}}>Aucune relance</div>
+        </div>`:rels.map((r,i)=>{const rc=RC[r.statut]||RC['Envoyée'];return H`<div key=${r.id} style=${{display:'flex',gap:11,paddingBottom:11,marginBottom:11,borderBottom:i<rels.length-1?'1px solid var(--border)':'none'}}>
+          <div style=${{display:'flex',flexDirection:'column',alignItems:'center',gap:2,flexShrink:0}}>
+            <div style=${{width:8,height:8,borderRadius:'50%',background:'var(--p)',marginTop:3}}/>
+            ${i<rels.length-1&&H`<div style=${{width:1,flex:1,minHeight:16,background:'var(--border)',borderRadius:1}}/>`}
+          </div>
+          <div style=${{flex:1}}>
+            <div style=${{display:'flex',alignItems:'center',gap:6,flexWrap:'wrap',marginBottom:r.notes?4:0}}>
+              <span style=${{fontSize:12,fontWeight:800}}>${r.type}</span>
+              <span style=${{fontSize:9.5,fontWeight:800,padding:'2px 8px',borderRadius:50,background:rc.bg,color:rc.c}}>${r.statut}</span>
+              <span style=${{fontSize:11,color:'var(--faint)',fontWeight:600}}>${fd(r.date)}</span>
+              <button onClick=${()=>onDelRel(cand.id,r.id)} style=${{marginLeft:'auto',background:'none',border:'none',cursor:'pointer',color:'var(--faint)',fontSize:14,padding:0,lineHeight:1}}>×</button>
+            </div>
+            ${r.notes&&H`<p style=${{margin:0,fontSize:12,color:'var(--muted)',lineHeight:1.6,fontWeight:600}}>${r.notes}</p>`}
+          </div>
+        </div>`;})}
+      </div>
+
+      <div style=${{display:'flex',gap:8}}>
+        <button onClick=${()=>onEdit(cand)} class="btn btn-g" style=${{flex:1}}>✏️ Modifier</button>
+        <button onClick=${()=>{if(confirm('Supprimer cette candidature ?'))onDelete(cand.id);}} class="btn btn-r" style=${{flex:1}}>🗑 Supprimer</button>
+      </div>
+    </div>
+    ${relOpen&&H`<${RelForm} onClose=${()=>setRelOpen(false)} onSave=${r=>onAddRel(cand.id,r)}/>`}
+  </div>`;
+};
+
+// ── APP ──
+function App(){
+  const [user,setUser]=useState(null);
+  const [cands,setCands]=useState([]);
+  const [loading,setLoading]=useState(true);
+  const [page,setPage]=useState('dash');
+  const [selId,setSelId]=useState(null);
+  const [formOpen,setFormOpen]=useState(false);
+  const [editCand,setEditCand]=useState(null);
+  const [ak,setAk]=useState(0);
+
+  useEffect(()=>{const u=onAuthStateChanged(auth,u=>{setUser(u);setLoading(false)});return u;},[]);
+  useEffect(()=>{
+    if(!user){setCands([]);return;}
+    const col=collection(db,`users/${user.uid}/candidatures`);
+    const u=onSnapshot(col,snap=>{setCands(snap.docs.map(d=>({id:d.id,...d.data()})))},e=>console.error(e));
+    return u;
+  },[user]);
+
+  const login=async()=>{try{await signInWithPopup(auth,gp)}catch(e){}};
+  const logout=async()=>{await signOut(auth);setPage('dash');};
+  const persist=useCallback(async c=>{if(!user)return;await setDoc(doc(db,`users/${user.uid}/candidatures`,c.id),c);},[user]);
+  const remove=useCallback(async id=>{if(!user)return;await deleteDoc(doc(db,`users/${user.uid}/candidatures`,id));},[user]);
+
+  const urgent=cands.filter(c=>['envoyée','vue'].includes(c.statut)&&daysAgo(c.datePostulation)>=7);
+  const sel=cands.find(c=>c.id===selId);
+
+  const go=(p,id)=>{setPage(p);if(id)setSelId(id);setAk(k=>k+1);};
+  const saveCand=async c=>{await persist(c);setFormOpen(false);setEditCand(null);};
+  const delCand=async id=>{await remove(id);setPage('list');setSelId(null);};
+  const setStatut=async(id,statut)=>{const c=cands.find(x=>x.id===id);if(c)await persist({...c,statut,updatedAt:Date.now()});};
+  const addRel=async(cid,r)=>{const c=cands.find(x=>x.id===cid);if(c)await persist({...c,relances:[...(c.relances||[]),r],updatedAt:Date.now()});};
+  const delRel=async(cid,rid)=>{const c=cands.find(x=>x.id===cid);if(c)await persist({...c,relances:(c.relances||[]).filter(r=>r.id!==rid),updatedAt:Date.now()});};
+
+  if(loading)return H`<div style=${{display:'flex',alignItems:'center',justifyContent:'center',height:'100%',flexDirection:'column',gap:12}}>
+    <div style=${{width:42,height:42,borderRadius:'50%',border:'4px solid #EDE8FF',borderTopColor:'var(--p)',animation:'SK .7s linear infinite'}}/>
+    <span style=${{color:'var(--muted)',fontWeight:700,fontSize:13}}>Chargement…</span>
+  </div>`;
+
+  if(!user)return H`<div style=${{minHeight:'100%',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',background:'var(--hero)',backgroundSize:'200%',animation:'GS 8s ease infinite',padding:'28px 22px'}}>
+    <div style=${{position:'absolute',width:250,height:250,borderRadius:'50%',background:'rgba(255,255,255,.07)',top:-60,right:-60}}/>
+    <div style=${{textAlign:'center',position:'relative',zIndex:1,maxWidth:320,width:'100%'}}>
+      <div style=${{fontSize:80,marginBottom:6}}>📋</div>
+      <h1 style=${{fontSize:36,fontWeight:900,color:'#fff',margin:'0 0 7px',letterSpacing:'-.03em'}}>Job Tracker</h1>
+      <p style=${{color:'rgba(255,255,255,.75)',fontSize:14,margin:'0 0 36px',fontWeight:600,lineHeight:1.6}}>Suis ta recherche d'emploi<br/>synchronisé sur tous tes appareils</p>
+      <button onClick=${login} class="btn" style=${{background:'rgba(255,255,255,.95)',color:'var(--p)',fontSize:15,fontWeight:900,padding:'15px 28px',borderRadius:16,width:'100%',gap:11,boxShadow:'0 8px 28px rgba(0,0,0,.18)'}}>
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.615z" fill="#4285F4"/><path d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z" fill="#34A853"/><path d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332z" fill="#FBBC05"/><path d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 6.29C4.672 4.163 6.656 3.58 9 3.58z" fill="#EA4335"/></svg>
+        Se connecter avec Google
+      </button>
+    </div>
+  </div>`;
+
+  const NAV=[{id:'dash',ic:'◈',lb:'Accueil'},{id:'list',ic:'◉',lb:'Candidatures'},{id:'relances',ic:'◎',lb:'Relances'}];
+
+  const RelancesPage=()=>{
+    const urgs=cands.filter(c=>['envoyée','vue'].includes(c.statut)&&daysAgo(c.datePostulation)>=7);
+    const entrs=cands.filter(c=>c.statut==='entretien');
+    const all=cands.flatMap(c=>(c.relances||[]).map(r=>({...r,cand:c}))).sort((a,b)=>b.date.localeCompare(a.date));
+    const RC={Envoyée:{bg:'#FFFBEB',c:'#D97706'},Répondue:{bg:'#ECFDF5',c:'#047857'},Ignorée:{bg:'#FEF2F2',c:'#DC2626'}};
+    return H`<div class="pg">
+      <h1 style=${{fontSize:26,fontWeight:900,letterSpacing:'-.03em',marginBottom:4}}>Relances 🔔</h1>
+      <p style=${{fontSize:13,color:'var(--muted)',fontWeight:600,marginBottom:18}}>Suivi de tes prises de contact</p>
+      ${urgs.length>0&&H`<div style=${{marginBottom:20}}>
+        <div style=${{fontSize:11,fontWeight:800,color:'#D97706',textTransform:'uppercase',letterSpacing:'.08em',marginBottom:10}}>⏰ À relancer (${urgs.length})</div>
+        <div style=${{display:'flex',flexDirection:'column',gap:8}}>
+          ${urgs.map(c=>H`<div key=${c.id} class="card" style=${{padding:'12px 14px',display:'flex',alignItems:'center',gap:11,border:'1.5px solid #FDE68A',cursor:'pointer'}} onClick=${()=>go('detail',c.id)}>
+            <div style=${{width:38,height:38,borderRadius:11,background:'linear-gradient(135deg,#F59E0B,#F97316)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:12,fontWeight:900,color:'#fff',flexShrink:0}}>${ini(c.entreprise)}</div>
+            <div style=${{flex:1,minWidth:0}}><div style=${{fontSize:13.5,fontWeight:700}}>${c.entreprise}</div><div style=${{fontSize:11,color:'var(--muted)',fontWeight:600}}>${c.poste}</div></div>
+            <span style=${{fontSize:11,fontWeight:800,background:'#FEF3C7',color:'#D97706',padding:'3px 10px',borderRadius:50}}>+${daysAgo(c.datePostulation)}j</span>
+          </div>`)}
+        </div>
+      </div>`}
+      ${entrs.length>0&&H`<div style=${{marginBottom:20}}>
+        <div style=${{fontSize:11,fontWeight:800,color:'#047857',textTransform:'uppercase',letterSpacing:'.08em',marginBottom:10}}>🎯 Entretiens (${entrs.length})</div>
+        <div style=${{display:'flex',flexDirection:'column',gap:8}}>
+          ${entrs.map(c=>H`<div key=${c.id} class="card" style=${{padding:'12px 14px',display:'flex',alignItems:'center',gap:11,cursor:'pointer'}} onClick=${()=>go('detail',c.id)}>
+            <div style=${{width:38,height:38,borderRadius:11,background:'linear-gradient(135deg,#10B981,#06B6D4)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:12,fontWeight:900,color:'#fff',flexShrink:0}}>${ini(c.entreprise)}</div>
+            <div style=${{flex:1}}><div style=${{fontSize:13.5,fontWeight:700}}>${c.entreprise}</div><div style=${{fontSize:11,color:'var(--muted)',fontWeight:600}}>${c.poste}</div></div>
+            <${Badge} k="entretien" sm=${true}/>
+          </div>`)}
+        </div>
+      </div>`}
+      <div>
+        <div style=${{fontSize:11,fontWeight:800,color:'var(--muted)',textTransform:'uppercase',letterSpacing:'.08em',marginBottom:10}}>📜 Historique (${all.length})</div>
+        ${all.length===0?H`<div class="card" style=${{padding:'28px 18px',textAlign:'center',color:'var(--faint)'}}>
+          <div style=${{fontSize:36,marginBottom:7}}>📭</div>
+          <div style=${{fontSize:13,fontWeight:700}}>Aucune relance</div>
+        </div>`:H`<div style=${{display:'flex',flexDirection:'column',gap:8}}>
+          ${all.map(r=>{const rc=RC[r.statut]||RC['Envoyée'];return H`<div key=${r.id} class="card" style=${{padding:'12px 14px',display:'flex',gap:11}}>
+            <div style=${{width:36,height:36,borderRadius:10,background:'var(--hero)',backgroundSize:'200%',animation:'GS 5s ease infinite',display:'flex',alignItems:'center',justifyContent:'center',fontSize:11,fontWeight:900,color:'#fff',flexShrink:0}}>${ini(r.cand.entreprise)}</div>
+            <div style=${{flex:1,minWidth:0}}>
+              <div style=${{display:'flex',alignItems:'center',gap:6,flexWrap:'wrap',marginBottom:3}}>
+                <span style=${{fontSize:12,fontWeight:800}}>${r.cand.entreprise}</span>
+                <span style=${{fontSize:11,color:'var(--muted)',fontWeight:600}}>— ${r.type}</span>
+                <span style=${{fontSize:9.5,fontWeight:800,padding:'2px 8px',borderRadius:50,background:rc.bg,color:rc.c}}>${r.statut}</span>
+              </div>
+              <div style=${{fontSize:11,color:'var(--faint)',fontWeight:600}}>${r.cand.poste} · ${fd(r.date)}</div>
+              ${r.notes&&H`<div style=${{fontSize:11.5,color:'var(--muted)',marginTop:3,fontWeight:600}}>${r.notes}</div>`}
+            </div>
+            <button onClick=${()=>go('detail',r.cand.id)} style=${{background:'rgba(108,71,255,.08)',border:'none',borderRadius:9,padding:'5px 11px',color:'var(--p)',cursor:'pointer',fontFamily:'inherit',fontSize:11,fontWeight:800,flexShrink:0,alignSelf:'flex-start',WebkitTapHighlightColor:'transparent'}}>Ouvrir</button>
+          </div>`;})}</div>`}
+      </div>
+      <div style=${{height:8}}/>
     </div>`;
   };
 
-  // ── Forms ──
-  const CandForm = () => formData && html`
-    <${Modal} title=${cands.some(c=>c.id===formData.id)?'Modifier la candidature':'Nouvelle candidature'} onClose=${()=>setFormOpen(false)} onSave=${saveForm}>
-      <div style=${{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'0 14px'}}>
-        <div style=${{gridColumn:'1/-1'}}><${FInput} label="Entreprise *" value=${formData.entreprise} onChange=${v=>upd('entreprise',v)} placeholder="ex : Google" /></div>
-        <div style=${{gridColumn:'1/-1'}}><${FInput} label="Poste *" value=${formData.poste} onChange=${v=>upd('poste',v)} placeholder="ex : Chef de Projet IT" /></div>
-        <${FInput} label="Lieu" value=${formData.lieu} onChange=${v=>upd('lieu',v)} placeholder="Paris" />
-        <${FSelect} label="Contrat" value=${formData.contrat} onChange=${v=>upd('contrat',v)} options=${CONTRATS} />
-        <${FInput} label="Date de postulation" type="date" value=${formData.datePostulation} onChange=${v=>upd('datePostulation',v)} />
-        <${FSelect} label="Statut" value=${formData.statut} onChange=${v=>upd('statut',v)} options=${STATUTS.map(s=>({value:s.key,label:s.label}))} />
-        <div style=${{gridColumn:'1/-1'}}><${FInput} label="Salaire souhaité" value=${formData.salaire} onChange=${v=>upd('salaire',v)} placeholder="ex : 40–45K€" /></div>
-        <div style=${{gridColumn:'1/-1'}}><${FInput} label="Lien de l'offre" value=${formData.lienOffre} onChange=${v=>upd('lienOffre',v)} placeholder="https://…" /></div>
-      </div>
-      <div style=${{borderTop:`1px solid ${P.border}`,paddingTop:14,marginTop:4}}>
-        <div style=${{...LS,marginBottom:12}}>Contact (optionnel)</div>
-        <div style=${{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'0 14px'}}>
-          <${FInput} label="Nom" value=${formData.contact?.nom||''} onChange=${v=>upd('contact.nom',v)} />
-          <${FInput} label="Email" value=${formData.contact?.email||''} onChange=${v=>upd('contact.email',v)} />
-          <div style=${{gridColumn:'1/-1'}}><${FInput} label="LinkedIn" value=${formData.contact?.linkedin||''} onChange=${v=>upd('contact.linkedin',v)} /></div>
+  return H`<div style=${{display:'flex',flexDirection:'column',height:'100vh',overflow:'hidden',fontFamily:"'Plus Jakarta Sans',sans-serif",background:'var(--bg)'}}>
+    ${page!=='detail'&&H`<div style=${{paddingTop:'var(--ST)',flexShrink:0,background:'var(--bg)'}}>
+      <div style=${{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'11px 16px 5px'}}>
+        <div style=${{fontSize:17,fontWeight:900,color:'var(--text)',letterSpacing:'-.02em'}}>
+          Job <span style=${{background:'var(--hero)',backgroundSize:'200%',animation:'GS 5s ease infinite',WebkitBackgroundClip:'text',WebkitTextFillColor:'transparent',backgroundClip:'text'}}>Tracker</span>
+        </div>
+        <div style=${{display:'flex',alignItems:'center',gap:9}}>
+          ${user.photoURL&&H`<img src=${user.photoURL} style=${{width:30,height:30,borderRadius:'50%',border:'2px solid var(--border)'}} alt=""/>`}
+          <button onClick=${logout} style=${{background:'none',border:'none',cursor:'pointer',fontSize:12,fontWeight:700,color:'var(--muted)',fontFamily:'inherit',WebkitTapHighlightColor:'transparent'}}>Déconn.</button>
         </div>
       </div>
-      <${FTextarea} label="Notes" value=${formData.notes} onChange=${v=>upd('notes',v)} placeholder="Impressions, points à préparer, informations sur l'entreprise…" rows=${3} />
-    </${Modal}>`;
-
-  const RelForm = () => relData && html`
-    <${Modal} title="Ajouter une relance" onClose=${()=>setRelOpen(false)} onSave=${saveRel}>
-      <${FInput} label="Date" type="date" value=${relData.date} onChange=${v=>setRelData(p=>({...p,date:v}))} />
-      <${FSelect} label="Type de contact" value=${relData.type} onChange=${v=>setRelData(p=>({...p,type:v}))} options=${RELANCE_TYPES} />
-      <${FSelect} label="Statut" value=${relData.statut} onChange=${v=>setRelData(p=>({...p,statut:v}))} options=${RELANCE_STTS} />
-      <${FTextarea} label="Notes" value=${relData.notes} onChange=${v=>setRelData(p=>({...p,notes:v}))} placeholder="Contenu du message, réponse reçue…" rows=${3} />
-    </${Modal}>`;
-
-  // ── Bottom nav (mobile) ──
-  const BotNav = () => html`
-    <div class="bot-nav" style=${{position:'fixed',bottom:0,left:0,right:0,background:P.sidebar,borderTop:'1px solid #2a2520',padding:'8px 0',paddingBottom:'env(safe-area-inset-bottom,8px)',zIndex:100}}>
-      ${[{icon:'◈',label:'Accueil',id:'dashboard'},{icon:'◉',label:'Candidatures',id:'list'},{icon:'◎',label:'Relances',id:'relances'}].map(item=>{
-        const active=page===item.id;
-        return html`<button key=${item.id} onClick=${()=>navTo(item.id)} style=${{flex:1,display:'flex',flexDirection:'column',alignItems:'center',gap:3,background:'none',border:'none',cursor:'pointer',color:active?'#f0c8a8':P.sidebarMuted,padding:'4px 0',fontFamily:'inherit'}}>
-          <span style=${{fontSize:18}}>${item.icon}</span>
-          <span style=${{fontSize:10,fontWeight:600,letterSpacing:'0.04em'}}>${item.label}</span>
-        </button>`;
-      })}
-      <button onClick=${logout} style=${{flex:1,display:'flex',flexDirection:'column',alignItems:'center',gap:3,background:'none',border:'none',cursor:'pointer',color:P.sidebarMuted,padding:'4px 0',fontFamily:'inherit'}}>
-        <span style=${{fontSize:18}}>⎋</span>
-        <span style=${{fontSize:10,fontWeight:600}}>Sortir</span>
+    </div>`}
+    <div class="screen" style=${{flex:1}}>
+      <div key=${ak} class="fu">
+        ${page==='dash'&&H`<${Dashboard} cands=${cands} urgent=${urgent} go=${go}/>`}
+        ${page==='list'&&H`<${List} cands=${cands} go=${go}/>`}
+        ${page==='relances'&&H`<${RelancesPage}/>`}
+        ${page==='detail'&&sel&&H`<${Detail} cand=${sel} go=${go} onEdit=${c=>{setEditCand(c);setFormOpen(true);}} onDelete=${delCand} onStatut=${setStatut} onAddRel=${addRel} onDelRel=${delRel}/>`}
+      </div>
+    </div>
+    <nav class="bnav">
+      ${NAV.map(n=>H`<button key=${n.id} class=${`nb ${page===n.id?'on':''}`} onClick=${()=>go(n.id)}>
+        <span class="ni">${n.ic}</span>
+        <span class="nl">${n.lb}${n.id==='relances'&&urgent.length>0?H`<span style=${{background:'var(--p)',color:'#fff',fontSize:8,fontWeight:900,padding:'1px 5px',borderRadius:50,marginLeft:3}}>${urgent.length}</span>`:''}</span>
+      </button>`)}
+      <button class=${`nb ${page==='list'&&selId?'on':''}`} onClick=${()=>go('list')}>
+        <span class="ni">📊</span>
+        <span class="nl">Stats</span>
       </button>
-    </div>`;
-
-  return html`
-    <div style=${{display:'flex',height:'100vh',overflow:'hidden',fontFamily:'-apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",sans-serif',background:P.bg}}>
-
-      <!-- SIDEBAR (desktop) -->
-      <div class="sidebar" style=${{width:222,background:P.sidebar,display:'flex',flexDirection:'column',padding:'24px 12px 20px',flexShrink:0}}>
-        <div style=${{paddingLeft:6,marginBottom:28}}>
-          <div style=${{fontSize:18,fontFamily:"Georgia,'Times New Roman',serif",color:'#f0ebe4',fontWeight:400,letterSpacing:'-0.02em'}}>Job Tracker</div>
-          <div style=${{fontSize:9,color:P.sidebarMuted,marginTop:3,letterSpacing:'0.1em',textTransform:'uppercase'}}>Candidatures</div>
-        </div>
-        <nav style=${{display:'flex',flexDirection:'column',gap:3,flex:1}}>
-          <${NavBtn} icon="◈" label="Tableau de bord" id="dashboard" />
-          <${NavBtn} icon="◉" label="Candidatures"    id="list"      badge=${cands.length} />
-          <${NavBtn} icon="◎" label="Relances"         id="relances"  badge=${relancesUrgentes.length} />
-          ${cands.length>0 && html`
-            <div style=${{marginTop:18}}>
-              <div style=${{fontSize:9,color:P.sidebarMuted,textTransform:'uppercase',letterSpacing:'0.1em',paddingLeft:14,marginBottom:6}}>Statuts</div>
-              ${STATUTS.map(s=>{const n=cands.filter(c=>c.statut===s.key).length; if(!n) return null; return html`
-                <button key=${s.key} onClick=${()=>{setFilter(s.key);navTo('list');}} style=${{display:'flex',alignItems:'center',gap:8,width:'100%',padding:'6px 14px',borderRadius:7,border:'none',background:'transparent',color:P.sidebarMuted,cursor:'pointer',fontSize:11,textAlign:'left',fontFamily:'inherit'}}>
-                  <span style=${{width:5,height:5,borderRadius:'50%',background:s.dot,flexShrink:0}} />
-                  <span style=${{flex:1}}>${s.label}</span>
-                  <span style=${{fontSize:10,color:'#5a5040'}}>${n}</span>
-                </button>`;})}
-            </div>`}
-        </nav>
-        <div style=${{marginBottom:8}}>
-          <div style=${{display:'flex',alignItems:'center',gap:8,paddingLeft:6,marginBottom:8}}>
-            ${user.photoURL ? html`<img src=${user.photoURL} style=${{width:22,height:22,borderRadius:'50%'}} />` : ''}
-            <span style=${{fontSize:11,color:P.sidebarMuted,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>${user.displayName}</span>
-          </div>
-          <button onClick=${logout} style=${{width:'100%',padding:'8px 14px',borderRadius:7,border:`1px solid #2a2520`,background:'transparent',color:P.sidebarMuted,cursor:'pointer',fontSize:12,fontFamily:'inherit',textAlign:'left'}}>Se déconnecter</button>
-        </div>
-        <button onClick=${openAdd} style=${{width:'100%',padding:'11px 14px',borderRadius:9,background:P.accent,color:'#fff',border:'none',fontSize:13,fontWeight:700,cursor:'pointer',fontFamily:'inherit'}}>+ Nouvelle candidature</button>
-      </div>
-
-      <!-- MAIN CONTENT -->
-      <div class="main" style=${{flex:1,overflow:'auto',padding:'clamp(20px,4vw,40px)'}}>
-        ${page==='dashboard' ? html`<${Dashboard} />` :
-          page==='list'      ? html`<${ListPage} />` :
-          page==='detail'    ? html`<${DetailPage} />` :
-          page==='relances'  ? html`<${RelancesPage} />` : null}
-      </div>
-
-      <!-- MOBILE NAV -->
-      <${BotNav} />
-
-      <!-- FAB mobile -->
-      <button class="fab" onClick=${openAdd} style=${{position:'fixed',bottom:'calc(env(safe-area-inset-bottom,0px) + 72px)',right:20,width:52,height:52,borderRadius:'50%',background:P.accent,color:'#fff',border:'none',fontSize:24,cursor:'pointer',zIndex:110,alignItems:'center',justifyContent:'center',boxShadow:'0 4px 18px rgba(196,114,72,0.45)'}}>+</button>
-
-      <!-- MODALS -->
-      ${formOpen && html`<${CandForm} />`}
-      ${relOpen  && html`<${RelForm} />`}
-    </div>`;
+    </nav>
+    <button class="fab" onClick=${()=>{setEditCand(null);setFormOpen(true);}}>＋</button>
+    ${formOpen&&H`<${CandForm} init=${editCand||undefined} existing=${!!editCand} onClose=${()=>{setFormOpen(false);setEditCand(null);}} onSave=${saveCand}/>`}
+  </div>`;
 }
 
-render(html`<${App} />`, document.getElementById('root'));
-
-// ══════════════════════════════════════════════════════
-// SERVICE WORKER REGISTRATION
-// ══════════════════════════════════════════════════════
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(()=>{});
-  });
-}
+render(H`<${App}/>`,document.getElementById('root'));
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script>
 </body>
 </html>
