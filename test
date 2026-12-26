@@ -4,3 +4,6 @@ alter publication supabase_realtime add table
   grades, payments, payrolls, notifications,
   class_payment_deadlines, time_periods, timetable_slots,
   holidays, timetable_overrides, app_settings;
+
+
+\\wsl$\Ubuntu\home\dell\supabase-docker\volumes\functions
